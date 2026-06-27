@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Surco — Reproductor Nocturno</title>
+<style>
+  :root{
+    --negro: #000000;
+    --carbon: #0a0a0a;
+    --hueso: #e8e4da;
+    --hueso-tenue: #6b675e;
+    --acento: #c98a3e;
+    --acento-tenue: #5a3f1f;
+    --linea: #1c1a16;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html,body{
+    background:var(--negro);
+    color:var(--hueso);
+    font-family: 'Courier New', 'DejaVu Sans Mono', 'Roboto Mono', monospace;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    overflow-x:hidden;
+    overflow-y:auto; 
+  }
+
+  /* ---------- ENCABEZADO ---------- */
+  header{
+    padding:28px 40px 18px 40px;
+    border-bottom:1px solid var(--linea);
+    flex-shrink:0;
+  }
+
+  .marca{ display:flex; align-items:baseline; gap:14px; }
+  .marca .surco-icono{ font-size:1.4rem; color:var(--acento); letter-spacing:2px; }
+  .marca h1{ font-size:1.6rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
+  .marca .sub{ color:var(--hueso-tenue); font-size:0.85rem; letter-spacing:3px; text-transform:uppercase; }
+
+  /* ---------- CONTROLES DE ENTRADA ---------- */
+  .panel-busqueda{
+    padding:22px 40px;
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+    border-bottom:1px solid var(--linea);
+    flex-shrink:0;
+  }
+
+  .campo{ flex:1; min-width:280px; display:flex; flex-direction:column; gap:6px; }
+  
+  button{
+    background:var(--carbon);
+    border:1px solid var(--acento-tenue);
+    color:var(--acento);
+    font-family:inherit;
+    font-size:1rem;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    padding:14px 22px;
+    cursor:pointer;
+  }
+  button:hover, button:focus{ background:var(--acento-tenue); color:var(--hueso); border-color:var(--acento); outline:none; }
+
+  /* ---------- ZONA PRINCIPAL ---------- */
+  main{
+    flex:1;
+    display:flex;
+    overflow:hidden; 
+  }
+
+  .visor{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    position:relative;
+    background:var(--negro);
+    overflow-y:auto;
+  }
+
+  .estado-vacio{ text-align:center; color:var(--hueso-tenue); max-width:480px; padding:0 30px; }
+  .estado-vacio .icono-grande{ font-size:3rem; color:var(--acento-tenue); margin-bottom:18px; }
+  .estado-vacio p{ line-height:1.6; font-size:0.95rem; }
+
+  .pista-actual{ text-align:center; padding:0 30px; width: 100%; display: flex; flex-direction: column; align-items: center; }
+  .pista-actual .eyebrow{ font-size:0.75rem; letter-spacing:3px; color:var(--acento); text-transform:uppercase; margin-bottom:14px; }
+  .pista-actual .titulo{ font-size:1.5rem; line-height:1.4; max-width:600px; margin:0 auto 10px auto; }
+  .pista-actual .instruccion-tv{ font-size:0.8rem; color:var(--hueso-tenue); margin-bottom:20px; max-width: 400px; line-height: 1.4; }
+
+  #contenedorBandcamp { display:none; width: 100%; max-width: 350px; margin: 0 auto; height: 400px; }
+
+  /* ---------- LISTA DE RESULTADOS ---------- */
+  .panel-resultados{
+    width:460px;
+    border-left:1px solid var(--linea);
+    overflow-y:auto;
+    flex-shrink:0;
+  }
+
+  .grupo-disco .encabezado-disco{
+    padding:16px 20px 4px 20px; font-size:0.78rem; letter-spacing:2px; text-transform:uppercase; color:var(--acento);
+  }
+
+  .resultado-item{
+    padding:14px 20px; border-bottom:1px solid var(--linea); cursor:pointer; font-size:0.92rem;
+    line-height:1.4; color:var(--hueso-tenue); display:flex; align-items:center; gap:10px;
+  }
+  .resultado-item .marca-tipo{
+    font-size:0.65rem; letter-spacing:1px; color:var(--acento-tenue); border:1px solid var(--acento-tenue); padding:2px 4px; flex-shrink:0; border-radius: 3px;
+  }
+  .resultado-item.reproduciendo{ color:var(--acento); background:var(--carbon); border-left: 3px solid var(--acento); padding-left: 17px; }
+
+  .resultado-item:focus {
+    background:var(--carbon); color:var(--hueso); outline:3px solid var(--acento) !important; outline-offset:-3px;
+  }
+
+  .nota-pie{ position:fixed; bottom:10px; right:16px; font-size:0.7rem; color:var(--hueso-tenue); letter-spacing:1px; z-index: 10; }
+
+  /* Modo nocturno ocultando TODO lo que emita luz */
+  body.noche header, body.noche .panel-busqueda { display: none !important; }
+  body.noche { background: #000000 !important; }
+  body.noche #contenedorBandcamp { filter: brightness(0.4); opacity: 0.3; }
+  body.noche .instruccion-tv { display: none; }
+
+  a:focus, button:focus, input:focus, iframe:focus { outline:3px solid var(--acento); outline-offset:2px; }
+
+  ::-webkit-scrollbar{ width:8px; }
+  ::-webkit-scrollbar-track{ background:var(--negro); }
+  ::-webkit-scrollbar-thumb{ background:var(--linea); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="marca">
+    <span class="surco-icono">◐</span>
+    <h1>Surco</h1>
+    <span class="sub">mastifal · modo nocturno</span>
+  </div>
+</header>
+
+<!-- Controles depurados, sin opciones muertas -->
+<div class="panel-busqueda" id="panelBusqueda">
+  <div class="campo" style="flex:0; min-width:auto;">
+    <button id="btnNoche">Modo noche (Ocultar Todo)</button>
+  </div>
+</div>
+
+<main>
+  <div class="visor" id="visor">
+    <div class="estado-vacio" id="estadoVacio">
+      <div class="icono-grande" id="iconoEstado">♪</div>
+      <p id="textoEstado">Elegí un disco de la lista usando las flechas del control y apretá OK.</p>
+    </div>
+
+    <div class="pista-actual" id="pistaActual" style="display:none;">
+      <div class="eyebrow">Reproduciendo ahora</div>
+      <div class="titulo" id="tituloPista">—</div>
+      <div class="instruccion-tv">(Si la música no arranca sola, activá el modo cursor en TV Bro para darle Play)</div>
+      <div id="contenedorBandcamp"></div>
+    </div>
+  </div>
+
+  <div class="panel-resultados" id="panelResultados"></div>
+</main>
+
+<div class="nota-pie">TV Bro · sin anuncios</div>
+
+<script>
+  // Catálogo estricto de Bandcamp
+  const playlist = [
+    { disco: "Cultura Brutal (2015)", pistas: [{ id: "2618750961", titulo: "Cultura Brutal — Álbum completo" }] },
+    { disco: "Rock Podrido (2013)", pistas: [{ id: "2990449223", titulo: "Rock Podrido — Álbum completo" }] },
+    { disco: "Intermundia (2010)", pistas: [{ id: "351984198", titulo: "Intermundia — Álbum completo" }] },
+    { disco: "Carnívora (2005)", pistas: [{ id: "2676480863", titulo: "Carnívora — Álbum completo" }] },
+    { disco: "Desde las Tinieblas (2003)", pistas: [{ id: "1166708211", titulo: "Desde las Tinieblas — Álbum completo" }] }
+  ];
+
+  function cargarPlaylist(){
+    const panel = document.getElementById('panelResultados');
+    panel.innerHTML = '';
+    const elementosLista = []; 
+
+    playlist.forEach(grupo => {
+      const encabezado = document.createElement('div');
+      encabezado.className = 'encabezado-disco';
+      encabezado.textContent = grupo.disco;
+      panel.appendChild(encabezado);
+
+      grupo.pistas.forEach(pista => {
+        const div = document.createElement('div');
+        div.className = 'resultado-item';
+        div.tabIndex = 0;
+        
+        div.innerHTML = `<span class="marca-tipo">BANDCAMP</span> <span>${pista.titulo}</span>`;
+        
+        div.addEventListener('click', () => ejecutarPista(pista, div));
+        
+        panel.appendChild(div);
+        elementosLista.push({ el: div, pista: pista });
+      });
+    });
+
+    // Navegación con escape de foco incorporado
+    elementosLista.forEach((item, index) => {
+      item.el.addEventListener('keydown', (e) => {
+        if(e.key === 'ArrowDown'){
+          // Solo bloquea si hay un elemento abajo al cual saltar
+          if(elementosLista[index + 1]) {
+            e.preventDefault();
+            elementosLista[index + 1].el.focus();
+          }
+        } else if(e.key === 'ArrowUp'){
+          // Solo bloquea si hay un elemento arriba al cual saltar
+          if(elementosLista[index - 1]) {
+            e.preventDefault();
+            elementosLista[index - 1].el.focus();
+          }
+        } else if(e.key === 'Enter'){
+          ejecutarPista(item.pista, item.el);
+        }
+      });
+    });
+
+    // Foco al primero
+    if(elementosLista.length > 0) elementosLista[0].el.focus();
+  }
+
+  function ejecutarPista(pista, elementoLista){
+    document.getElementById('estadoVacio').style.display = 'none';
+    document.getElementById('pistaActual').style.display = 'flex';
+    document.getElementById('tituloPista').textContent = pista.titulo;
+
+    document.querySelectorAll('.resultado-item').forEach(el => el.classList.remove('reproduciendo'));
+    if(elementoLista) elementoLista.classList.add('reproduciendo');
+
+    const contenedorBC = document.getElementById('contenedorBandcamp');
+    contenedorBC.style.display = 'block';
+    
+    // Iframe nativo con autoplay forzado en la URL y tabIndex para el control remoto
+    contenedorBC.innerHTML = `<iframe tabIndex="0" style="border:0; width:100%; height:100%; outline:none;" src="https://bandcamp.com/EmbeddedPlayer/album=${pista.id}/size=large/bgcol=1c1a16/linkcol=c98a3e/tracklist=true/transparent=true/autoplay=true/" seamless></iframe>`;
+  }
+
+  // Modo noche
+  let modoNocheActivo = false;
+  document.getElementById('btnNoche').addEventListener('click', () => {
+    modoNocheActivo = !modoNocheActivo;
+    document.body.classList.toggle('noche', modoNocheActivo);
+    
+    if(modoNocheActivo){
+      if(!document.getElementById('btnRestaurarNoche')){
+        const btnV = document.createElement('button');
+        btnV.id = 'btnRestaurarNoche';
+        btnV.textContent = '☀';
+        btnV.style.cssText = 'position:fixed; bottom:20px; right:20px; width:56px; height:56px; border-radius:50%; z-index:9999; font-size:1.5rem; opacity:0.3; border: 1px solid #5a3f1f; background: #0a0a0a; color: #c98a3e; cursor: pointer;';
+        btnV.addEventListener('click', () => document.getElementById('btnNoche').click());
+        document.body.appendChild(btnV);
+      }
+    } else {
+      const btnV = document.getElementById('btnRestaurarNoche');
+      if(btnV) btnV.remove();
+    }
+  });
+
+  cargarPlaylist();
+</script>
+
+</body>
+</html>

@@ -94,12 +94,43 @@
 
   #contenedorBandcamp { display:none; width: 100%; max-width: 350px; margin: 0 auto; height: 400px; }
 
+  /* ---------- PANEL LATERAL (MENÚ DE GÉNEROS + LISTA DE RESULTADOS) ---------- */
+  .panel-lateral{
+    display:flex;
+    flex-direction:column;
+    width:460px;
+    flex-shrink:0;
+  }
+
+  .menu-generos{
+    border-left:1px solid var(--linea);
+    border-bottom:1px solid var(--linea);
+    padding:14px 16px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    flex-shrink:0;
+  }
+
+  .boton-genero{
+    background:var(--carbon);
+    border:1px solid var(--acento-tenue);
+    color:var(--acento-tenue);
+    font-family:inherit;
+    font-size:0.72rem;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    padding:8px 14px;
+    cursor:pointer;
+  }
+  .boton-genero.activo{ color:var(--hueso); border-color:var(--acento); background:var(--acento-tenue); }
+  .boton-genero:focus{ background:var(--carbon); color:var(--hueso); outline:3px solid var(--acento) !important; outline-offset:-3px; }
+
   /* ---------- LISTA DE RESULTADOS ---------- */
   .panel-resultados{
-    width:460px;
     border-left:1px solid var(--linea);
     overflow-y:auto;
-    flex-shrink:0;
+    flex:1;
   }
 
   .grupo-disco .encabezado-disco{
@@ -121,8 +152,15 @@
 
   .nota-pie{ position:fixed; bottom:10px; right:16px; font-size:0.7rem; color:var(--hueso-tenue); letter-spacing:1px; z-index: 10; }
 
-  /* Modo nocturno ocultando TODO lo que emita luz */
-  body.noche header, body.noche .panel-busqueda { display: none !important; }
+  /* Modo nocturno: overlay negro fijo cubre TODA la pantalla (contaminación cero) */
+  body.noche::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 9990; /* por debajo del botón #btnRestaurarNoche (9999) */
+  }
+  body.noche header, body.noche .panel-busqueda, body.noche .panel-lateral { visibility: hidden !important; }
   body.noche { background: #000000 !important; }
   body.noche #contenedorBandcamp { filter: brightness(0.4); opacity: 0.3; }
   body.noche .instruccion-tv { display: none; }
@@ -166,31 +204,141 @@
     </div>
   </div>
 
-  <div class="panel-resultados" id="panelResultados"></div>
+  <div class="panel-lateral">
+    <div class="menu-generos" id="menuGeneros"></div>
+    <div class="panel-resultados" id="panelResultados"></div>
+  </div>
 </main>
 
 <div class="nota-pie">TV Bro · sin anuncios</div>
 
 <script>
-  // Catálogo estricto de Bandcamp
+  // Catálogo estricto de Bandcamp (IDs reales verificados en Bandcamp.com)
   const playlist = [
-    { disco: "Cultura Brutal (2015)", pistas: [{ id: "2618750961", titulo: "Cultura Brutal — Álbum completo" }] },
-    { disco: "Rock Podrido (2013)", pistas: [{ id: "2990449223", titulo: "Rock Podrido — Álbum completo" }] },
-    { disco: "Intermundia (2010)", pistas: [{ id: "351984198", titulo: "Intermundia — Álbum completo" }] },
-    { disco: "Carnívora (2005)", pistas: [{ id: "2676480863", titulo: "Carnívora — Álbum completo" }] },
-    { disco: "Desde las Tinieblas (2003)", pistas: [{ id: "1166708211", titulo: "Desde las Tinieblas — Álbum completo" }] }
+    // —— Mastifal (thrash metal argentino) ——
+    { genero: "Thrash metal", disco: "Cultura Brutal (2015)", pistas: [{ id: "2618750961", titulo: "Cultura Brutal — Álbum completo" }] },
+    { genero: "Thrash metal", disco: "Rock Podrido (2013)", pistas: [{ id: "2990449223", titulo: "Rock Podrido — Álbum completo" }] },
+    { genero: "Thrash metal", disco: "Intermundia (2010)", pistas: [{ id: "351984198", titulo: "Intermundia — Álbum completo" }] },
+    { genero: "Thrash metal", disco: "Carnívora (2005)", pistas: [{ id: "2676480863", titulo: "Carnívora — Álbum completo" }] },
+    { genero: "Thrash metal", disco: "Desde las Tinieblas (2003)", pistas: [{ id: "1166708211", titulo: "Desde las Tinieblas — Álbum completo" }] },
+    { genero: "Thrash metal", disco: "Vehemente", pistas: [{ id: "1071707673", titulo: "Vehemente — Álbum completo" }] },
+    { genero: "Thrash metal", disco: "Holocausto Mental", pistas: [{ id: "2403911488", titulo: "Holocausto Mental — Álbum completo" }] },
+    { genero: "Thrash metal", disco: "Ebola", pistas: [{ id: "4204374945", titulo: "Ebola — Álbum completo" }] },
+    { genero: "Thrash metal", disco: "Lado \"B a D\"", pistas: [{ id: "1040430656", titulo: "Lado \"B a D\" — Álbum completo" }] },
+
+    // —— Tren Loco (heavy metal argentino) ——
+    { genero: "Heavy metal", disco: "No Me Importa", pistas: [{ id: "3753230896", titulo: "No Me Importa — Álbum completo" }] },
+    { genero: "Heavy metal", disco: "Tempestades", pistas: [{ id: "2667611739", titulo: "Tempestades — Álbum completo" }] },
+
+    // —— Slayer (thrash metal internacional, catálogo oficial en Bandcamp) ——
+    { genero: "Metal internacional", disco: "Show No Mercy (1983)", pistas: [{ id: "3739773679", titulo: "Show No Mercy — Álbum completo" }] },
+    { genero: "Metal internacional", disco: "Hell Awaits (1985)", pistas: [{ id: "2814680437", titulo: "Hell Awaits — Álbum completo" }] },
+    { genero: "Metal internacional", disco: "Haunting the Chapel (1984)", pistas: [{ id: "3428582680", titulo: "Haunting the Chapel — EP" }] },
+    { genero: "Metal internacional", disco: "Live Undead (1984)", pistas: [{ id: "392734426", titulo: "Live Undead — Álbum en vivo" }] },
+
+    // —— Atmosphere (hip-hop underground, catálogo oficial en Bandcamp) ——
+    { genero: "Rap/Hip hop", disco: "God Loves Ugly (Deluxe)", pistas: [{ id: "2435271191", titulo: "God Loves Ugly (Deluxe) — Álbum completo" }] },
+    { genero: "Rap/Hip hop", disco: "When Life Gives You Lemons...", pistas: [{ id: "3950396871", titulo: "When Life Gives You Lemons, You Paint That Shit Gold (Deluxe) — Álbum completo" }] },
+    { genero: "Rap/Hip hop", disco: "Seven's Travels", pistas: [{ id: "1410435471", titulo: "Seven's Travels — Álbum completo" }] },
+    { genero: "Rap/Hip hop", disco: "Fishing Blues", pistas: [{ id: "129617022", titulo: "Fishing Blues — Álbum completo" }] },
+
+    // —— Kase.O (rap español, catálogo oficial de Nacional Records en Bandcamp) ——
+    { genero: "Rap/Hip hop", disco: "El Círculo", pistas: [{ id: "3394245561", titulo: "El Círculo — Álbum completo" }] },
+
+    // —— Bandalos Chinos (pop indie argentino, catálogo oficial en Bandcamp) ——
+    { genero: "Pop", disco: "Bandalos Chinos", pistas: [{ id: "516110575", titulo: "Bandalos Chinos — Álbum completo" }] },
+    { genero: "Pop", disco: "En El Aire", pistas: [{ id: "3099380469", titulo: "En El Aire — Álbum completo" }] },
+    { genero: "Pop", disco: "Nunca Estuve Acá", pistas: [{ id: "728065791", titulo: "Nunca Estuve Acá — Álbum completo" }] },
+
+    // —— Gondwana (reggae chileno, catálogo oficial en Bandcamp) ——
+    { genero: "Reggae", disco: "Gondwana", pistas: [{ id: "2933657423", titulo: "Gondwana — Álbum completo" }] },
+    { genero: "Reggae", disco: "Da Vinci, the Devil", pistas: [{ id: "2373630316", titulo: "Da Vinci, the Devil — Álbum completo" }] },
+    { genero: "Reggae", disco: "2018 Jams EP", pistas: [{ id: "1820583208", titulo: "2018 Jams EP — EP" }] },
+
+    // —— Criolo (rap/hip-hop brasileño, catálogo oficial en Bandcamp) ——
+    { genero: "Rap latino", disco: "Nó Na Orelha", pistas: [{ id: "3276131524", titulo: "Nó Na Orelha — Álbum completo" }] },
+    { genero: "Rap latino", disco: "Convoque Seu Buda", pistas: [{ id: "1007164361", titulo: "Convoque Seu Buda — Álbum completo" }] },
+    { genero: "Rap latino", disco: "Espiral de Ilusão", pistas: [{ id: "2694043505", titulo: "Espiral de Ilusão — Álbum completo" }] },
+    { genero: "Rap latino", disco: "Ainda Há Tempo", pistas: [{ id: "2642583696", titulo: "Ainda Há Tempo — Álbum completo" }] },
+
+    // —— Mi Amigo Invencible (rock indie argentino, catálogo oficial en Bandcamp) ——
+    { genero: "Rock latino", disco: "La Danza de los Principiantes", pistas: [{ id: "2290529936", titulo: "La Danza de los Principiantes — Álbum completo" }] },
+    { genero: "Rock latino", disco: "Isla de Oro", pistas: [{ id: "1347630022", titulo: "Isla de Oro — Álbum completo" }] },
+    { genero: "Rock latino", disco: "Nuestra Noche", pistas: [{ id: "2958611175", titulo: "Nuestra Noche — Álbum completo" }] },
+
+    // —— El Mató a un Policía Motorizado (rock indie argentino, catálogo oficial en Bandcamp) ——
+    { genero: "Rock latino", disco: "Violencia", pistas: [{ id: "2312046352", titulo: "Violencia — Álbum completo" }] },
+    { genero: "Rock latino", disco: "La Dinastía Scorpio", pistas: [{ id: "2163072778", titulo: "La Dinastía Scorpio — Álbum completo" }] },
+    { genero: "Rock latino", disco: "Un Millón de Euros", pistas: [{ id: "3306482156", titulo: "Un Millón de Euros — Álbum completo" }] },
+
+    // —— Aterciopelados (rock colombiano, catálogo oficial en Bandcamp) ——
+    { genero: "Rock latino", disco: "Oye", pistas: [{ id: "2767556120", titulo: "Oye — Álbum completo" }] },
+    { genero: "Rock latino", disco: "Río", pistas: [{ id: "1506176691", titulo: "Río — Álbum completo" }] }
   ];
 
-  function cargarPlaylist(){
-    const panel = document.getElementById('panelResultados');
-    panel.innerHTML = '';
-    const elementosLista = []; 
+  let generoActivo = null; // null = Todos
+  let botonesGenero = [];
 
-    playlist.forEach(grupo => {
+  function cargarGeneros(){
+    const menu = document.getElementById('menuGeneros');
+    menu.innerHTML = '';
+    const generos = ['Todos', ...new Set(playlist.map(p => p.genero))];
+    botonesGenero = [];
+
+    generos.forEach((genero, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'boton-genero';
+      if((genero === 'Todos' && generoActivo === null) || genero === generoActivo) btn.classList.add('activo');
+      btn.textContent = genero;
+      btn.tabIndex = 0;
+
+      btn.addEventListener('click', () => seleccionarGenero(genero, btn));
+
+      btn.addEventListener('keydown', (e) => {
+        if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
+          const dir = e.key === 'ArrowLeft' ? -1 : 1;
+          const siguiente = botonesGenero[i + dir];
+          if(siguiente){
+            e.preventDefault();
+            siguiente.focus();
+          }
+        } else if(e.key === 'ArrowDown'){
+          // Bajar al primer resultado de la lista si existe
+          const items = panelResultados.querySelectorAll('.resultado-item');
+          if(items.length > 0){
+            e.preventDefault();
+            items[0].focus();
+          }
+        } else if(e.key === 'Enter'){
+          seleccionarGenero(genero, btn);
+        }
+      });
+
+      menu.appendChild(btn);
+      botonesGenero.push(btn);
+    });
+  }
+
+  function seleccionarGenero(genero, btn){
+    generoActivo = (genero === 'Todos') ? null : genero;
+    botonesGenero.forEach(b => b.classList.remove('activo'));
+    if(btn) btn.classList.add('activo');
+    cargarPlaylist();
+  }
+
+  const panelResultados = document.getElementById('panelResultados');
+
+  function cargarPlaylist(){
+    panelResultados.innerHTML = '';
+    const elementosLista = [];
+
+    const lista = generoActivo ? playlist.filter(p => p.genero === generoActivo) : playlist;
+
+    lista.forEach(grupo => {
       const encabezado = document.createElement('div');
       encabezado.className = 'encabezado-disco';
       encabezado.textContent = grupo.disco;
-      panel.appendChild(encabezado);
+      panelResultados.appendChild(encabezado);
 
       grupo.pistas.forEach(pista => {
         const div = document.createElement('div');
@@ -201,12 +349,12 @@
         
         div.addEventListener('click', () => ejecutarPista(pista, div));
         
-        panel.appendChild(div);
+        panelResultados.appendChild(div);
         elementosLista.push({ el: div, pista: pista });
       });
     });
 
-    // Navegación con escape de foco incorporado
+    // Navegación con escape de foco incorporado + puente al menú de géneros
     elementosLista.forEach((item, index) => {
       item.el.addEventListener('keydown', (e) => {
         if(e.key === 'ArrowDown'){
@@ -220,6 +368,10 @@
           if(elementosLista[index - 1]) {
             e.preventDefault();
             elementosLista[index - 1].el.focus();
+          } else if(index === 0 && botonesGenero.length > 0){
+            // Subir al menú de géneros (último botón)
+            e.preventDefault();
+            botonesGenero[botonesGenero.length - 1].focus();
           }
         } else if(e.key === 'Enter'){
           ejecutarPista(item.pista, item.el);
@@ -227,7 +379,7 @@
       });
     });
 
-    // Foco al primero
+    // Foco al primero (si hay resultados)
     if(elementosLista.length > 0) elementosLista[0].el.focus();
   }
 
@@ -267,6 +419,7 @@
     }
   });
 
+  cargarGeneros();
   cargarPlaylist();
 </script>
 

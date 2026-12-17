@@ -103,7 +103,9 @@
   body.noche::after{content:"";position:fixed;inset:0;background:#000;z-index:9990}
   body.noche .marca,body.noche .controles,body.noche .biblioteca{visibility:hidden!important}
   body.noche{background:#000!important}
-  /* el overlay negro ya cubre el reproductor: sin filtros que carguen la GPU de la TV */
+  /* el reproductor sigue sonando pero 100% transparente, por si la TV lo dibujara por encima del fondo negro */
+  body.noche .reproductor{opacity:0}
+  body.noche,body.noche *{cursor:none}
   body.noche #estadoRed{display:none}
   body.noche iframe{pointer-events:none}
 
@@ -111,13 +113,15 @@
     position:fixed;top:.7rem;right:1.4rem; /* respaldo: arriba a la derecha; el script lo pone justo sobre 'Modo noche' */
     width:clamp(76px,12vh,150px);height:clamp(76px,12vh,150px);
     padding:0;margin:0;border-radius:50%;
+    -webkit-appearance:none;appearance:none;
     border:2px solid #100b05;background:#000;color:#241809;
+    box-shadow:none;text-shadow:none;filter:none;-webkit-tap-highlight-color:transparent;
     display:flex;align-items:center;justify-content:center;
     z-index:9999;opacity:1;
   }
-  #btnRestaurarNoche:focus,#btnRestaurarNoche:hover{
-    background:#000;color:#3f2b13;border-color:#241809;
-    outline:3px solid #241809;outline-offset:3px;
+  #btnRestaurarNoche:hover,#btnRestaurarNoche:focus,#btnRestaurarNoche:focus-visible,#btnRestaurarNoche:active{
+    background:#000!important;color:#3f2b13!important;border-color:#241809!important;
+    outline:none!important;box-shadow:none!important;
   }
   #btnRestaurarNoche svg{width:56%;height:56%;display:block}
   a:focus,input:focus,iframe:focus{outline:3px solid var(--acento);outline-offset:2px}

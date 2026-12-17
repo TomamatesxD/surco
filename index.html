@@ -3,477 +3,731 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Surco — Reproductor Nocturno</title>
+<meta name="theme-color" content="#000000">
+<title>Surco — Mastifal</title>
 <style>
   :root{
-    --negro: #000000;
-    --carbon: #0a0a0a;
-    --hueso: #e8e4da;
-    --hueso-tenue: #6b675e;
-    --acento: #c98a3e;
-    --acento-tenue: #5a3f1f;
-    --linea: #1c1a16;
+    --negro:#000;
+    --carbon:#0a0a0a;
+    --hueso:#e8e4da;
+    --hueso-tenue:#6b675e;
+    --acento:#c98a3e;
+    --acento-tenue:#5a3f1f;
+    --linea:#1c1a16;
+    --cols:5;
+    --filas:2;
+    --alto-player:42px;
+    --cover:min(
+      calc((100vh - var(--alto-player) - 3.6rem - (var(--filas) - 1)*1rem)/var(--filas) - 9rem),
+      calc((100vw - 2.8rem - (var(--cols) - 1)*1rem)/var(--cols) - 1.2rem)
+    );
   }
 
-  *{ margin:0; padding:0; box-sizing:border-box; }
-
-  html,body{
-    background:var(--negro);
-    color:var(--hueso);
-    font-family: 'Courier New', 'DejaVu Sans Mono', 'Roboto Mono', monospace;
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-    overflow-x:hidden;
-    overflow-y:auto; 
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{font-size:clamp(12px,1.9vh,26px);background:var(--negro)}
+  body{
+    background:var(--negro);color:var(--hueso);
+    font-family:'Courier New','DejaVu Sans Mono','Roboto Mono',monospace;
+    min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;
   }
-
-  /* ---------- ENCABEZADO ---------- */
-  header{
-    padding:28px 40px 18px 40px;
-    border-bottom:1px solid var(--linea);
-    flex-shrink:0;
-  }
-
-  .marca{ display:flex; align-items:baseline; gap:14px; }
-  .marca .surco-icono{ font-size:1.4rem; color:var(--acento); letter-spacing:2px; }
-  .marca h1{ font-size:1.6rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; }
-  .marca .sub{ color:var(--hueso-tenue); font-size:0.85rem; letter-spacing:3px; text-transform:uppercase; }
-
-  /* ---------- CONTROLES DE ENTRADA ---------- */
-  .panel-busqueda{
-    padding:22px 40px;
-    display:flex;
-    gap:16px;
-    flex-wrap:wrap;
-    border-bottom:1px solid var(--linea);
-    flex-shrink:0;
-  }
-
-  .campo{ flex:1; min-width:280px; display:flex; flex-direction:column; gap:6px; }
-
   button{
-    background:var(--carbon);
-    border:1px solid var(--acento-tenue);
-    color:var(--acento);
-    font-family:inherit;
-    font-size:1rem;
-    letter-spacing:1px;
-    text-transform:uppercase;
-    padding:14px 22px;
-    cursor:pointer;
+    background:var(--carbon);border:1px solid var(--acento-tenue);
+    color:var(--acento);font-family:inherit;font-size:.95rem;
+    letter-spacing:.05rem;text-transform:uppercase;
+    padding:.6rem 1rem;cursor:pointer;
   }
-  button:hover, button:focus{ background:var(--acento-tenue); color:var(--hueso); border-color:var(--acento); outline:none; }
-
-  /* ---------- ZONA PRINCIPAL ---------- */
-  main{
-    flex:1;
-    display:flex;
-    overflow:hidden; 
+  button:hover,button:focus{
+    background:var(--acento-tenue);color:var(--hueso);
+    border-color:var(--acento);outline:3px solid var(--acento);
+    outline-offset:2px;
   }
 
-  .visor{
-    flex:1;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    position:relative;
-    background:var(--negro);
-    overflow-y:auto;
+  .barra{
+    display:flex;align-items:center;gap:1rem;padding:.7rem 1.4rem;
+    border-bottom:1px solid var(--linea);flex-shrink:0;
   }
+  .marca{display:flex;align-items:baseline;gap:.7rem;flex-shrink:0}
+  .marca .surco-icono{font-size:1.3rem;color:var(--acento)}
+  .marca h1{font-size:1.5rem;font-weight:700;letter-spacing:.07rem;text-transform:uppercase}
+  .marca .sub{color:var(--hueso-tenue);font-size:.75rem;letter-spacing:.18rem;text-transform:uppercase}
+  .reproductor{flex:1;min-width:0;height:var(--alto-player);display:flex;align-items:center}
+  .reproductor iframe{width:100%;height:var(--alto-player);border:0;outline:none}
+  .aviso-player{color:var(--hueso-tenue);font-size:.95rem;line-height:1.3}
+  .controles{display:flex;gap:.7rem;flex-shrink:0}
 
-  .estado-vacio{ text-align:center; color:var(--hueso-tenue); max-width:480px; padding:0 30px; }
-  .estado-vacio .icono-grande{ font-size:3rem; color:var(--acento-tenue); margin-bottom:18px; }
-  .estado-vacio p{ line-height:1.6; font-size:0.95rem; }
-
-  .pista-actual{ text-align:center; padding:0 30px; width: 100%; display: flex; flex-direction: column; align-items: center; }
-  .pista-actual .eyebrow{ font-size:0.75rem; letter-spacing:3px; color:var(--acento); text-transform:uppercase; margin-bottom:14px; }
-  .pista-actual .titulo{ font-size:1.5rem; line-height:1.4; max-width:600px; margin:0 auto 10px auto; }
-  .pista-actual .instruccion-tv{ font-size:0.8rem; color:var(--hueso-tenue); margin-bottom:20px; max-width: 400px; line-height: 1.4; }
-
-  #contenedorBandcamp { display:none; width: 100%; max-width: 350px; margin: 0 auto; height: 400px; }
-
-  /* ---------- PANEL LATERAL (MENÚ DE GÉNEROS + LISTA DE RESULTADOS) ---------- */
-  .panel-lateral{
-    display:flex;
-    flex-direction:column;
-    width:460px;
-    flex-shrink:0;
+  .biblioteca{
+    flex:1;display:flex;flex-wrap:wrap;justify-content:center;
+    align-content:center;gap:1rem;padding:.9rem 1.4rem;
   }
-
-  .menu-generos{
-    border-left:1px solid var(--linea);
-    border-bottom:1px solid var(--linea);
-    padding:14px 16px;
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-    flex-shrink:0;
+  .disco{
+    width:calc((100% - (var(--cols) - 1)*1rem)/var(--cols));
+    min-width:0;background:var(--carbon);border:1px solid var(--linea);
+    padding:.55rem;display:flex;flex-direction:column;align-items:center;gap:.4rem;
   }
-
-  .boton-genero{
-    background:var(--carbon);
-    border:1px solid var(--acento-tenue);
-    color:var(--acento-tenue);
-    font-family:inherit;
-    font-size:0.72rem;
-    letter-spacing:1px;
-    text-transform:uppercase;
-    padding:8px 14px;
-    cursor:pointer;
+  .disco:focus-within{border-color:var(--acento);background:#1a130a;outline:4px solid var(--acento);outline-offset:-4px}
+  .disco.reproduciendo{border-color:var(--acento);background:#120e08}
+  .disco-cabecera{
+    width:100%;display:flex;justify-content:space-between;align-items:center;
+    gap:.3rem;font-size:.9rem;letter-spacing:.1rem;color:var(--hueso-tenue);
+    min-height:1.2rem;line-height:1.2rem;
   }
-  .boton-genero.activo{ color:var(--hueso); border-color:var(--acento); background:var(--acento-tenue); }
-  .boton-genero:focus{ background:var(--carbon); color:var(--hueso); outline:3px solid var(--acento) !important; outline-offset:-3px; }
-
-  /* ---------- LISTA DE RESULTADOS ---------- */
-  .panel-resultados{
-    border-left:1px solid var(--linea);
-    overflow-y:auto;
-    flex:1;
+  .disco-cabecera .anio{color:var(--hueso);font-weight:700}
+  .marca-ultimo{color:var(--acento);letter-spacing:.04rem;font-size:.8rem}
+  .portada{
+    width:var(--cover);height:var(--cover);max-width:100%;flex-shrink:0;
+    border:1px solid var(--linea);
+    background:
+      radial-gradient(circle,var(--acento-tenue) 0 9%,#000 10% 12%,transparent 13%),
+      repeating-radial-gradient(circle,#0c0b09 0 3px,#17150f 3px 4px);
+    overflow:hidden;
   }
-
-  .grupo-disco .encabezado-disco{
-    padding:16px 20px 4px 20px; font-size:0.78rem; letter-spacing:2px; text-transform:uppercase; color:var(--acento);
+  .portada img{display:block;width:100%;height:100%;object-fit:cover}
+  .disco.reproduciendo .portada{border-color:var(--acento)}
+  .disco-nombre{
+    width:100%;font-size:1.05rem;line-height:1.2;text-align:center;
+    min-height:2.6rem;display:flex;align-items:center;justify-content:center;
+    overflow-wrap:anywhere;
   }
+  .btn-play{width:100%;padding:.5rem .4rem}
+  .btn-play:hover,.btn-play:focus{outline:none}
+  .disco.reproduciendo .btn-play{background:var(--acento-tenue);color:var(--hueso);border-color:var(--acento)}
 
-  .resultado-item{
-    padding:14px 20px; border-bottom:1px solid var(--linea); cursor:pointer; font-size:0.92rem;
-    line-height:1.4; color:var(--hueso-tenue); display:flex; align-items:center; gap:10px;
+  #estadoRed{
+    position:fixed;left:50%;top:calc(var(--alto-player) + 2rem);transform:translateX(-50%);
+    max-width:90vw;text-align:center;background:#120e08;
+    border:1px solid var(--acento-tenue);color:var(--acento);
+    font-size:.9rem;padding:.5rem 1rem;z-index:20;
   }
-  .resultado-item .marca-tipo{
-    font-size:0.65rem; letter-spacing:1px; color:var(--acento-tenue); border:1px solid var(--acento-tenue); padding:2px 4px; flex-shrink:0; border-radius: 3px;
+  #estadoRed:empty{display:none}
+
+  body.noche::after{content:"";position:fixed;inset:0;background:#000;z-index:9990}
+  body.noche .marca,body.noche .controles,body.noche .biblioteca{visibility:hidden!important}
+  body.noche{background:#000!important}
+  /* el overlay negro ya cubre el reproductor: sin filtros que carguen la GPU de la TV */
+  body.noche #estadoRed{display:none}
+  body.noche iframe{pointer-events:none}
+
+  #btnRestaurarNoche{
+    position:fixed;top:.7rem;right:1.4rem; /* respaldo: arriba a la derecha; el script lo pone justo sobre 'Modo noche' */
+    width:clamp(76px,12vh,150px);height:clamp(76px,12vh,150px);
+    padding:0;margin:0;border-radius:50%;
+    border:2px solid #100b05;background:#000;color:#241809;
+    display:flex;align-items:center;justify-content:center;
+    z-index:9999;opacity:1;
   }
-  .resultado-item.reproduciendo{ color:var(--acento); background:var(--carbon); border-left: 3px solid var(--acento); padding-left: 17px; }
-
-  .resultado-item:focus {
-    background:var(--carbon); color:var(--hueso); outline:3px solid var(--acento) !important; outline-offset:-3px;
+  #btnRestaurarNoche:focus,#btnRestaurarNoche:hover{
+    background:#000;color:#3f2b13;border-color:#241809;
+    outline:3px solid #241809;outline-offset:3px;
   }
+  #btnRestaurarNoche svg{width:56%;height:56%;display:block}
+  a:focus,input:focus,iframe:focus{outline:3px solid var(--acento);outline-offset:2px}
+  ::-webkit-scrollbar{width:8px}
+  ::-webkit-scrollbar-track{background:var(--negro)}
+  ::-webkit-scrollbar-thumb{background:var(--linea)}
 
-  .nota-pie{ position:fixed; bottom:10px; right:16px; font-size:0.7rem; color:var(--hueso-tenue); letter-spacing:1px; z-index: 10; }
-
-  /* Modo nocturno: overlay negro fijo cubre TODA la pantalla (contaminación cero) */
-  body.noche::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: #000;
-    z-index: 9990; /* por debajo del botón #btnRestaurarNoche (9999) */
+  @media(max-width:1100px){.marca .sub{display:none}}
+  @media(max-width:760px){
+    html{font-size:12px}
+    :root{--cols:3;--filas:3}
+    .barra{flex-wrap:wrap}
+    .reproductor{order:3;flex-basis:100%}
+    .biblioteca{align-content:flex-start}
+    .portada{width:min(var(--cover),100%);height:auto;aspect-ratio:1}
   }
-  body.noche header, body.noche .panel-busqueda, body.noche .panel-lateral { visibility: hidden !important; }
-  body.noche { background: #000000 !important; }
-  body.noche #contenedorBandcamp { filter: brightness(0.4); opacity: 0.3; }
-  body.noche .instruccion-tv { display: none; }
-
-  a:focus, button:focus, input:focus, iframe:focus { outline:3px solid var(--acento); outline-offset:2px; }
-
-  ::-webkit-scrollbar{ width:8px; }
-  ::-webkit-scrollbar-track{ background:var(--negro); }
-  ::-webkit-scrollbar-thumb{ background:var(--linea); }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+  }
 </style>
 </head>
 <body>
 
-<header>
+<header class="barra" id="barra">
   <div class="marca">
-    <span class="surco-icono">◐</span>
+    <span class="surco-icono" aria-hidden="true">◐</span>
     <h1>Surco</h1>
-    <span class="sub">mastifal · modo nocturno</span>
+    <span class="sub">mastifal</span>
+  </div>
+
+  <div class="reproductor" id="reproductor" aria-label="Reproductor de música">
+    <span class="aviso-player">Elegí un disco y apretá OK en ▶ Reproducir</span>
+  </div>
+
+  <div class="controles">
+    <button id="btnNoche" type="button" aria-pressed="false">Modo noche</button>
+    <button id="btnDormir" type="button">Dormir: apagado</button>
   </div>
 </header>
 
-<!-- Controles depurados, sin opciones muertas -->
-<div class="panel-busqueda" id="panelBusqueda">
-  <div class="campo" style="flex:0; min-width:auto;">
-    <button id="btnNoche">Modo noche (Ocultar Todo)</button>
-  </div>
-</div>
-
-<main>
-  <div class="visor" id="visor">
-    <div class="estado-vacio" id="estadoVacio">
-      <div class="icono-grande" id="iconoEstado">♪</div>
-      <p id="textoEstado">Elegí un disco de la lista usando las flechas del control y apretá OK.</p>
-    </div>
-
-    <div class="pista-actual" id="pistaActual" style="display:none;">
-      <div class="eyebrow">Reproduciendo ahora</div>
-      <div class="titulo" id="tituloPista">—</div>
-      <div class="instruccion-tv">(Si la música no arranca sola, activá el modo cursor en TV Bro para darle Play)</div>
-      <div id="contenedorBandcamp"></div>
-    </div>
-  </div>
-
-  <div class="panel-lateral">
-    <div class="menu-generos" id="menuGeneros"></div>
-    <div class="panel-resultados" id="panelResultados"></div>
-  </div>
-</main>
-
-<div class="nota-pie">TV Bro · sin anuncios</div>
+<main class="biblioteca" id="biblioteca" aria-label="Discos de Mastifal"></main>
+<div id="estadoRed" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <script>
-  // Catálogo estricto de Bandcamp (IDs reales verificados en Bandcamp.com)
-  const playlist = [
-    // —— Mastifal (thrash metal argentino) ——
-    { genero: "Thrash metal", disco: "Cultura Brutal (2015)", pistas: [{ id: "2618750961", titulo: "Cultura Brutal — Álbum completo" }] },
-    { genero: "Thrash metal", disco: "Rock Podrido (2013)", pistas: [{ id: "2990449223", titulo: "Rock Podrido — Álbum completo" }] },
-    { genero: "Thrash metal", disco: "Intermundia (2010)", pistas: [{ id: "351984198", titulo: "Intermundia — Álbum completo" }] },
-    { genero: "Thrash metal", disco: "Carnívora (2005)", pistas: [{ id: "2676480863", titulo: "Carnívora — Álbum completo" }] },
-    { genero: "Thrash metal", disco: "Desde las Tinieblas (2003)", pistas: [{ id: "1166708211", titulo: "Desde las Tinieblas — Álbum completo" }] },
-    { genero: "Thrash metal", disco: "Vehemente", pistas: [{ id: "1071707673", titulo: "Vehemente — Álbum completo" }] },
-    { genero: "Thrash metal", disco: "Holocausto Mental", pistas: [{ id: "2403911488", titulo: "Holocausto Mental — Álbum completo" }] },
-    { genero: "Thrash metal", disco: "Ebola", pistas: [{ id: "4204374945", titulo: "Ebola — Álbum completo" }] },
-    { genero: "Thrash metal", disco: "Lado \"B a D\"", pistas: [{ id: "1040430656", titulo: "Lado \"B a D\" — Álbum completo" }] },
+'use strict';
 
-    // —— Tren Loco (heavy metal argentino) ——
-    { genero: "Heavy metal", disco: "No Me Importa", pistas: [{ id: "3753230896", titulo: "No Me Importa — Álbum completo" }] },
-    { genero: "Heavy metal", disco: "Tempestades", pistas: [{ id: "2667611739", titulo: "Tempestades — Álbum completo" }] },
+const discos = [
+  {id:"1040430656",nombre:'Lado "B a D"',anio:"2020",arte:"a1931479180"},
+  {id:"2618750961",nombre:"Cultura Brutal",anio:"2015",arte:"a3257950735"},
+  {id:"2990449223",nombre:"Rock Podrido",anio:"2013",arte:"a2786432228"},
+  {id:"351984198",nombre:"Intermundia",anio:"2010",arte:"a3344025124"},
+  {id:"1071707673",nombre:"Vehemente",anio:"2007",arte:"a1603203683"},
+  {id:"2676480863",nombre:"Carnívora",anio:"2005",arte:"a0779050392"},
+  {id:"1166708211",nombre:"Desde las Tinieblas",anio:"2003",arte:"a2190813828"},
+  {id:"2403911488",nombre:"Holocausto Mental",anio:"2000",arte:"a0724588263"},
+  {id:"4204374945",nombre:"Ebola",anio:"1998",arte:"a3438235297"}
+];
 
-    // —— Slayer (thrash metal internacional, catálogo oficial en Bandcamp) ——
-    { genero: "Metal internacional", disco: "Show No Mercy (1983)", pistas: [{ id: "3739773679", titulo: "Show No Mercy — Álbum completo" }] },
-    { genero: "Metal internacional", disco: "Hell Awaits (1985)", pistas: [{ id: "2814680437", titulo: "Hell Awaits — Álbum completo" }] },
-    { genero: "Metal internacional", disco: "Haunting the Chapel (1984)", pistas: [{ id: "3428582680", titulo: "Haunting the Chapel — EP" }] },
-    { genero: "Metal internacional", disco: "Live Undead (1984)", pistas: [{ id: "392734426", titulo: "Live Undead — Álbum en vivo" }] },
+const AVISO_CURSOR='Si la música no arranca sola, activá el modo cursor en TV Bro y dale Play';
+const URL_ARTE='https://f4.bcbits.com/img/';
 
-    // —— Atmosphere (hip-hop underground, catálogo oficial en Bandcamp) ——
-    { genero: "Rap/Hip hop", disco: "God Loves Ugly (Deluxe)", pistas: [{ id: "2435271191", titulo: "God Loves Ugly (Deluxe) — Álbum completo" }] },
-    { genero: "Rap/Hip hop", disco: "When Life Gives You Lemons...", pistas: [{ id: "3950396871", titulo: "When Life Gives You Lemons, You Paint That Shit Gold (Deluxe) — Álbum completo" }] },
-    { genero: "Rap/Hip hop", disco: "Seven's Travels", pistas: [{ id: "1410435471", titulo: "Seven's Travels — Álbum completo" }] },
-    { genero: "Rap/Hip hop", disco: "Fishing Blues", pistas: [{ id: "129617022", titulo: "Fishing Blues — Álbum completo" }] },
+function leerGuardado(clave){
+  try{return localStorage.getItem(clave)}catch(error){return null}
+}
+function guardar(clave,valor){
+  try{localStorage.setItem(clave,valor)}catch(error){}
+}
 
-    // —— Kase.O (rap español, catálogo oficial de Nacional Records en Bandcamp) ——
-    { genero: "Rap/Hip hop", disco: "El Círculo", pistas: [{ id: "3394245561", titulo: "El Círculo — Álbum completo" }] },
+let ultimoId=leerGuardado('surco_ultimo_id');
+if(ultimoId&&!discos.some(d=>d.id===ultimoId))ultimoId=null;
 
-    // —— Bandalos Chinos (pop indie argentino, catálogo oficial en Bandcamp) ——
-    { genero: "Pop", disco: "Bandalos Chinos", pistas: [{ id: "516110575", titulo: "Bandalos Chinos — Álbum completo" }] },
-    { genero: "Pop", disco: "En El Aire", pistas: [{ id: "3099380469", titulo: "En El Aire — Álbum completo" }] },
-    { genero: "Pop", disco: "Nunca Estuve Acá", pistas: [{ id: "728065791", titulo: "Nunca Estuve Acá — Álbum completo" }] },
+let pistaActiva=null;
+let huboCorte=false;
+let ultimoFoco=null;
+let temporizadorAviso=null;
+let wakeLock=null;
+let videoFantasma=null;
+let fantasmaIntervalo=null;
+let modoNocheActivo=false;
+let inicioNoche=0;
+let indiceDormir=0;
+let finDormir=0;
+let intervaloDormir=null;
+let inicioCorte=0;
+let fallosRed=0;
+let primerFallo=0;
+let vigilante=null;
+let recargaPendiente=null;
 
-    // —— Gondwana (reggae chileno, catálogo oficial en Bandcamp) ——
-    { genero: "Reggae", disco: "Gondwana", pistas: [{ id: "2933657423", titulo: "Gondwana — Álbum completo" }] },
-    { genero: "Reggae", disco: "Da Vinci, the Devil", pistas: [{ id: "2373630316", titulo: "Da Vinci, the Devil — Álbum completo" }] },
-    { genero: "Reggae", disco: "2018 Jams EP", pistas: [{ id: "1820583208", titulo: "2018 Jams EP — EP" }] },
+const biblioteca=document.getElementById('biblioteca');
+const reproductor=document.getElementById('reproductor');
+const btnNoche=document.getElementById('btnNoche');
+const btnDormir=document.getElementById('btnDormir');
+let tarjetas=[];
 
-    // —— Criolo (rap/hip-hop brasileño, catálogo oficial en Bandcamp) ——
-    { genero: "Rap latino", disco: "Nó Na Orelha", pistas: [{ id: "3276131524", titulo: "Nó Na Orelha — Álbum completo" }] },
-    { genero: "Rap latino", disco: "Convoque Seu Buda", pistas: [{ id: "1007164361", titulo: "Convoque Seu Buda — Álbum completo" }] },
-    { genero: "Rap latino", disco: "Espiral de Ilusão", pistas: [{ id: "2694043505", titulo: "Espiral de Ilusão — Álbum completo" }] },
-    { genero: "Rap latino", disco: "Ainda Há Tempo", pistas: [{ id: "2642583696", titulo: "Ainda Há Tempo — Álbum completo" }] },
-
-    // —— Mi Amigo Invencible (rock indie argentino, catálogo oficial en Bandcamp) ——
-    { genero: "Rock latino", disco: "La Danza de los Principiantes", pistas: [{ id: "2290529936", titulo: "La Danza de los Principiantes — Álbum completo" }] },
-    { genero: "Rock latino", disco: "Isla de Oro", pistas: [{ id: "1347630022", titulo: "Isla de Oro — Álbum completo" }] },
-    { genero: "Rock latino", disco: "Nuestra Noche", pistas: [{ id: "2958611175", titulo: "Nuestra Noche — Álbum completo" }] },
-
-    // —— El Mató a un Policía Motorizado (rock indie argentino, catálogo oficial en Bandcamp) ——
-    { genero: "Rock latino", disco: "Violencia", pistas: [{ id: "2312046352", titulo: "Violencia — Álbum completo" }] },
-    { genero: "Rock latino", disco: "La Dinastía Scorpio", pistas: [{ id: "2163072778", titulo: "La Dinastía Scorpio — Álbum completo" }] },
-    { genero: "Rock latino", disco: "Un Millón de Euros", pistas: [{ id: "3306482156", titulo: "Un Millón de Euros — Álbum completo" }] },
-
-    // —— Aterciopelados (rock colombiano, catálogo oficial en Bandcamp) ——
-    { genero: "Rock latino", disco: "Oye", pistas: [{ id: "2767556120", titulo: "Oye — Álbum completo" }] },
-    { genero: "Rock latino", disco: "Río", pistas: [{ id: "1506176691", titulo: "Río — Álbum completo" }] }
-  ];
-
-  let generoActivo = null; // null = Todos
-  let botonesGenero = [];
-
-  function cargarGeneros(){
-    const menu = document.getElementById('menuGeneros');
-    menu.innerHTML = '';
-    const generos = ['Todos', ...new Set(playlist.map(p => p.genero))];
-    botonesGenero = [];
-
-    generos.forEach((genero, i) => {
-      const btn = document.createElement('button');
-      btn.className = 'boton-genero';
-      if((genero === 'Todos' && generoActivo === null) || genero === generoActivo) btn.classList.add('activo');
-      btn.textContent = genero;
-      btn.tabIndex = 0;
-
-      btn.addEventListener('click', () => seleccionarGenero(genero, btn));
-
-      btn.addEventListener('keydown', (e) => {
-        if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){
-          const dir = e.key === 'ArrowLeft' ? -1 : 1;
-          const siguiente = botonesGenero[i + dir];
-          if(siguiente){
-            e.preventDefault();
-            siguiente.focus();
-          }
-        } else if(e.key === 'ArrowDown'){
-          // Bajar al primer resultado de la lista si existe
-          const items = panelResultados.querySelectorAll('.resultado-item');
-          if(items.length > 0){
-            e.preventDefault();
-            items[0].focus();
-          }
-        } else if(e.key === 'Enter'){
-          seleccionarGenero(genero, btn);
-        }
-      });
-
-      menu.appendChild(btn);
-      botonesGenero.push(btn);
-    });
-  }
-
-  function seleccionarGenero(genero, btn){
-    generoActivo = (genero === 'Todos') ? null : genero;
-    botonesGenero.forEach(b => b.classList.remove('activo'));
-    if(btn) btn.classList.add('activo');
-    cargarPlaylist();
-  }
-
-  const panelResultados = document.getElementById('panelResultados');
-
-  function cargarPlaylist(){
-    panelResultados.innerHTML = '';
-    const elementosLista = [];
-
-    const lista = generoActivo ? playlist.filter(p => p.genero === generoActivo) : playlist;
-
-    lista.forEach(grupo => {
-      const encabezado = document.createElement('div');
-      encabezado.className = 'encabezado-disco';
-      encabezado.textContent = grupo.disco;
-      panelResultados.appendChild(encabezado);
-
-      grupo.pistas.forEach(pista => {
-        const div = document.createElement('div');
-        div.className = 'resultado-item';
-        div.tabIndex = 0;
-
-        div.innerHTML = `<span class="marca-tipo">BANDCAMP</span> <span>${pista.titulo}</span>`;
-
-        div.addEventListener('click', () => ejecutarPista(pista, div));
-
-        panelResultados.appendChild(div);
-        elementosLista.push({ el: div, pista: pista });
-      });
-    });
-
-    // Navegación con escape de foco incorporado + puente al menú de géneros
-    elementosLista.forEach((item, index) => {
-      item.el.addEventListener('keydown', (e) => {
-        if(e.key === 'ArrowDown'){
-          // Solo bloquea si hay un elemento abajo al cual saltar
-          if(elementosLista[index + 1]) {
-            e.preventDefault();
-            elementosLista[index + 1].el.focus();
-          }
-        } else if(e.key === 'ArrowUp'){
-          // Solo bloquea si hay un elemento arriba al cual saltar
-          if(elementosLista[index - 1]) {
-            e.preventDefault();
-            elementosLista[index - 1].el.focus();
-          } else if(index === 0 && botonesGenero.length > 0){
-            // Subir al menú de géneros (último botón)
-            e.preventDefault();
-            botonesGenero[botonesGenero.length - 1].focus();
-          }
-        } else if(e.key === 'Enter'){
-          ejecutarPista(item.pista, item.el);
-        }
-      });
-    });
-
-    // Foco al primero (si hay resultados)
-    if(elementosLista.length > 0) elementosLista[0].el.focus();
-  }
-
-  function ejecutarPista(pista, elementoLista){
-    mantenerPantallaEncendida(); // anti-salvapantallas
-
-    document.getElementById('estadoVacio').style.display = 'none';
-    document.getElementById('pistaActual').style.display = 'flex';
-    document.getElementById('tituloPista').textContent = pista.titulo;
-
-    document.querySelectorAll('.resultado-item').forEach(el => el.classList.remove('reproduciendo'));
-    if(elementoLista) elementoLista.classList.add('reproduciendo');
-
-    const contenedorBC = document.getElementById('contenedorBandcamp');
-    contenedorBC.style.display = 'block';
-
-    // Iframe nativo con autoplay forzado en la URL y tabIndex para el control remoto
-    contenedorBC.innerHTML = `<iframe tabIndex="0" style="border:0; width:100%; height:100%; outline:none;" src="https://bandcamp.com/EmbeddedPlayer/album=${pista.id}/size=large/bgcol=1c1a16/linkcol=c98a3e/tracklist=true/transparent=true/autoplay=true/" seamless></iframe>`;
-  }
-
-  // ---------- ANTI-SALVAPANTALLAS ----------
-  let wakeLock = null;
-  let videoFantasma = null;
-
-  async function pedirWakeLock(){
-    try{
-      if('wakeLock' in navigator){
-        wakeLock = await navigator.wakeLock.request('screen');
-        wakeLock.addEventListener('release', () => { wakeLock = null; });
+function actualizarMarcaUltimo(){
+  tarjetas.forEach(({card,disco})=>{
+    const cab=card.querySelector('.disco-cabecera');
+    let marca=cab.querySelector('.marca-ultimo');
+    if(disco.id===ultimoId&&!pistaActiva){
+      if(!marca){
+        marca=document.createElement('span');
+        marca.className='marca-ultimo';
+        marca.textContent='◂ ÚLTIMO';
+        cab.appendChild(marca);
       }
-    }catch(e){}
-  }
-
-  function iniciarVideoFantasma(){
-    if(videoFantasma){ videoFantasma.play().catch(()=>{}); return; }
-    try{
-      const c = document.createElement('canvas');
-      c.width = 16; c.height = 16;
-      const ctx = c.getContext('2d');
-      let t = 0;
-      const dibujar = () => {
-        t = 1 - t;
-        ctx.fillStyle = t ? '#010101' : '#000000';
-        ctx.fillRect(0, 0, 16, 16);
-      };
-      dibujar();
-      setInterval(dibujar, 500);
-
-      const v = document.createElement('video');
-      v.srcObject = c.captureStream(2);
-      v.muted = true;
-      v.loop = true;
-      v.setAttribute('playsinline', '');
-      v.style.cssText = 'position:fixed; left:0; bottom:0; width:2px; height:2px; opacity:0.01; pointer-events:none;';
-      document.body.appendChild(v);
-      v.play().catch(()=>{});
-      videoFantasma = v;
-    }catch(e){}
-  }
-
-  function mantenerPantallaEncendida(){
-    pedirWakeLock();
-    iniciarVideoFantasma();
-  }
-
-  document.addEventListener('visibilitychange', () => {
-    if(document.visibilityState === 'visible') pedirWakeLock();
-  });
-
-  // Modo noche
-  let modoNocheActivo = false;
-  document.getElementById('btnNoche').addEventListener('click', () => {
-    mantenerPantallaEncendida(); // anti-salvapantallas
-
-    modoNocheActivo = !modoNocheActivo;
-    document.body.classList.toggle('noche', modoNocheActivo);
-
-    if(modoNocheActivo){
-      if(!document.getElementById('btnRestaurarNoche')){
-        const btnV = document.createElement('button');
-        btnV.id = 'btnRestaurarNoche';
-        btnV.textContent = '☀';
-        btnV.style.cssText = 'position:fixed; bottom:20px; right:20px; width:56px; height:56px; border-radius:50%; z-index:9999; font-size:1.5rem; opacity:0.3; border: 1px solid #5a3f1f; background: #0a0a0a; color: #c98a3e; cursor: pointer;';
-        btnV.addEventListener('click', () => document.getElementById('btnNoche').click());
-        document.body.appendChild(btnV);
-      }
-    } else {
-      const btnV = document.getElementById('btnRestaurarNoche');
-      if(btnV) btnV.remove();
+    }else if(marca){
+      marca.remove();
     }
   });
+}
 
-  cargarGeneros();
-  cargarPlaylist();
+function renderBiblioteca(){
+  biblioteca.innerHTML='';
+  tarjetas=[];
+  discos.forEach(disco=>{
+    const card=document.createElement('article');
+    card.className='disco';
+    const cab=document.createElement('div');
+    cab.className='disco-cabecera';
+    const anio=document.createElement('span');
+    anio.className='anio';
+    anio.textContent=disco.anio;
+    cab.appendChild(anio);
+
+    const portada=document.createElement('div');
+    portada.className='portada';
+    const img=document.createElement('img');
+    img.alt='Portada de '+disco.nombre;
+    img.referrerPolicy='no-referrer';
+    img.decoding='async';
+    img.loading='lazy';
+    const tamanos=['_2','_5'];
+    let intento=0;
+    img.addEventListener('error',()=>{
+      intento++;
+      if(intento<tamanos.length)img.src=URL_ARTE+disco.arte+tamanos[intento]+'.jpg';
+      else img.remove();
+    });
+    img.src=URL_ARTE+disco.arte+tamanos[0]+'.jpg';
+    portada.appendChild(img);
+
+    const nombre=document.createElement('div');
+    nombre.className='disco-nombre';
+    nombre.textContent=disco.nombre;
+
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='btn-play';
+    btn.textContent='▶ Reproducir';
+    btn.setAttribute('aria-label','Reproducir álbum '+disco.nombre);
+    btn.addEventListener('click',()=>ejecutarDisco(disco));
+    btn.addEventListener('focus',()=>{ultimoFoco=btn});
+
+    card.append(cab,portada,nombre,btn);
+    biblioteca.appendChild(card);
+    tarjetas.push({card,btn,disco});
+  });
+  actualizarMarcaUltimo();
+  navegacionBiblioteca();
+}
+
+function focoBiblioteca(preferirSonando){
+  const sonando=pistaActiva&&tarjetas.find(t=>t.disco.id===pistaActiva.id);
+  const guardado=tarjetas.find(t=>t.disco.id===ultimoId);
+  const focoAnterior=ultimoFoco&&ultimoFoco.isConnected?ultimoFoco:null;
+  const destino=(preferirSonando&&sonando&&sonando.btn)||
+    focoAnterior||(guardado&&guardado.btn)||(tarjetas[0]&&tarjetas[0].btn);
+  if(destino)destino.focus();
+}
+
+function vecinoVertical(i,tecla){
+  const r=tarjetas[i].card.getBoundingClientRect();
+  const cx=r.left+r.width/2;
+  let mejor=-1,mejorDy=Infinity,mejorDx=Infinity;
+  tarjetas.forEach((t,j)=>{
+    if(j===i)return;
+    const q=t.card.getBoundingClientRect();
+    const dy=tecla==='ArrowDown'?q.top-r.top:r.top-q.top;
+    if(dy<r.height/2)return;
+    const dx=Math.abs(q.left+q.width/2-cx);
+    if(dy<mejorDy-2||(Math.abs(dy-mejorDy)<=2&&dx<mejorDx)){
+      mejor=j;mejorDy=dy;mejorDx=dx;
+    }
+  });
+  return mejor;
+}
+
+function navegacionBiblioteca(){
+  tarjetas.forEach((t,i)=>{
+    t.btn.addEventListener('keydown',e=>{
+      let destino=null;
+      if(e.key==='ArrowRight'){
+        if(i<tarjetas.length-1)destino=i+1;
+      }else if(e.key==='ArrowLeft'){
+        if(i>0)destino=i-1;
+      }else if(e.key==='ArrowDown'){
+        const v=vecinoVertical(i,'ArrowDown');
+        if(v>=0)destino=v;
+      }else if(e.key==='ArrowUp'){
+        const v=vecinoVertical(i,'ArrowUp');
+        if(v>=0)destino=v;
+        else{
+          e.preventDefault();
+          btnNoche.focus();
+          return;
+        }
+      }else return;
+
+      if(destino!==null){
+        e.preventDefault();
+        tarjetas[destino].btn.focus();
+      }
+    });
+  });
+}
+
+btnNoche.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();focoBiblioteca(false)}
+  else if(e.key==='ArrowRight'){e.preventDefault();btnDormir.focus()}
+});
+btnDormir.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();focoBiblioteca(false)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();btnNoche.focus()}
+});
+
+function marcarSonando(id){
+  tarjetas.forEach(t=>{
+    const activo=id!==null&&t.disco.id===id;
+    t.card.classList.toggle('reproduciendo',activo);
+    t.btn.textContent=activo?'♪ Sonando':'▶ Reproducir';
+    t.btn.setAttribute('aria-label',(activo?'Álbum sonando: ':'Reproducir álbum ')+t.disco.nombre);
+  });
+  actualizarMarcaUltimo();
+}
+
+function setEstadoRed(texto){
+  const el=document.getElementById('estadoRed');
+  if(el)el.textContent=texto;
+}
+function avisar(texto,ms){
+  setEstadoRed(texto);
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso=setTimeout(()=>{
+    const el=document.getElementById('estadoRed');
+    if(el&&el.textContent===texto)setEstadoRed('');
+  },ms);
+}
+
+function ejecutarDisco(disco){
+  mantenerPantallaEncendida();
+  if(pistaActiva&&pistaActiva.id===disco.id&&reproductor.querySelector('iframe')){
+    avisar('Este disco ya está seleccionado',3000);
+    return;
+  }
+
+  pistaActiva=disco;
+  huboCorte=false;
+  fallosRed=0;
+  primerFallo=0;
+  ultimoId=disco.id;
+  guardar('surco_ultimo_id',disco.id);
+  marcarSonando(disco.id);
+
+  const iframe=document.createElement('iframe');
+  iframe.title='Reproductor de Bandcamp: '+disco.nombre;
+  iframe.tabIndex=0;
+  iframe.setAttribute('allow','autoplay');
+  iframe.setAttribute('loading','eager');
+  iframe.src='https://bandcamp.com/EmbeddedPlayer/album='+encodeURIComponent(disco.id)+'/size=small/bgcol=1c1a16/linkcol=c98a3e/transparent=true/autoplay=true/';
+  reproductor.textContent='';
+  reproductor.appendChild(iframe);
+
+  avisar(AVISO_CURSOR,8000);
+  iniciarVigilante();
+}
+
+function recargarReproductor(){
+  if(!pistaActiva)return;
+  const iframe=reproductor.querySelector('iframe');
+  if(!iframe)return;
+  const src=iframe.src;
+  iframe.src='about:blank';
+  clearTimeout(recargaPendiente);
+  recargaPendiente=setTimeout(()=>{
+    if(!pistaActiva||!iframe.isConnected)return;
+    iframe.src=src;
+  },250);
+}
+
+// ---------- ANTI-SALVAPANTALLAS ----------
+async function pedirWakeLock(){
+  if(wakeLock&&!wakeLock.released)return true;
+  if(!('wakeLock'in navigator))return false;
+  try{
+    const nuevoLock=await navigator.wakeLock.request('screen');
+    wakeLock=nuevoLock;
+    nuevoLock.addEventListener('release',()=>{
+      if(wakeLock===nuevoLock)wakeLock=null;
+      if(pistaActiva&&document.visibilityState==='visible'&&!wakeLock&&!videoFantasma){
+        iniciarVideoFantasma();
+      }
+    },{once:true});
+    return true;
+  }catch(error){
+    return false;
+  }
+}
+
+function iniciarVideoFantasma(){
+  if(videoFantasma){
+    videoFantasma.play().catch(()=>{});
+    return;
+  }
+  try{
+    const canvas=document.createElement('canvas');
+    canvas.width=16;
+    canvas.height=16;
+    const ctx=canvas.getContext('2d');
+    if(!ctx||typeof canvas.captureStream!=='function')return;
+    let tono=0;
+    const dibujar=()=>{
+      tono=1-tono;
+      ctx.fillStyle=tono?'#010101':'#000000';
+      ctx.fillRect(0,0,16,16);
+    };
+    dibujar();
+    fantasmaIntervalo=setInterval(dibujar,1000);
+
+    const video=document.createElement('video');
+    video.srcObject=canvas.captureStream(1);
+    video.muted=true;
+    video.loop=true;
+    video.setAttribute('playsinline','');
+    video.setAttribute('aria-hidden','true');
+    video.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;';
+    document.body.appendChild(video);
+    videoFantasma=video;
+    video.play().catch(()=>{
+      detenerVideoFantasma();
+    });
+  }catch(error){
+    detenerVideoFantasma();
+  }
+}
+
+function detenerVideoFantasma(){
+  clearInterval(fantasmaIntervalo);
+  fantasmaIntervalo=null;
+  if(videoFantasma){
+    try{
+      videoFantasma.pause();
+      if(videoFantasma.srcObject){
+        videoFantasma.srcObject.getTracks().forEach(track=>track.stop());
+      }
+      videoFantasma.srcObject=null;
+      videoFantasma.remove();
+    }catch(error){}
+    videoFantasma=null;
+  }
+}
+
+function detenerPantallaEncendida(){
+  if(wakeLock){
+    const lock= wakeLock;
+    wakeLock=null;
+    try{lock.release()}catch(error){}
+  }
+  detenerVideoFantasma();
+}
+
+function mantenerPantallaEncendida(){
+  // Las dos técnicas a la vez: algunas TV aceptan el Wake Lock pero igual muestran el salvapantallas,
+  // y el video fantasma (que el sistema toma como "video en reproducción") cubre ese caso.
+  pedirWakeLock();
+  iniciarVideoFantasma();
+}
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){
+    if(pistaActiva)mantenerPantallaEncendida();
+    if(videoFantasma)videoFantasma.play().catch(()=>{});
+    comprobarTemporizadorDormir();
+  }else if(videoFantasma){
+    videoFantasma.pause();
+  }
+});
+window.addEventListener('pageshow',comprobarTemporizadorDormir);
+
+// ---------- MODO NOCHE ----------
+const ICONO_SOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">'+
+  '<circle cx="12" cy="12" r="4.2"/>'+
+  '<path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/>'+
+  '</svg>';
+
+// El sol se coloca justo encima del botón "Modo noche" (que queda oculto debajo),
+// así se entiende que es el mismo lugar para apagar y para volver.
+function posicionarSol(){
+  const sol=document.getElementById('btnRestaurarNoche');
+  if(!sol)return;
+  const r=btnNoche.getBoundingClientRect();
+  const cx=r.left+r.width/2;
+  const cy=r.top+r.height/2;
+  const margen=4;
+  // tamaño normal (el del CSS), pero sin pasarse del borde de la pantalla para poder quedar CENTRADO sobre el botón
+  sol.style.width='';
+  sol.style.height='';
+  const base=sol.offsetWidth||76;
+  const maximo=Math.min(2*(cy-margen),2*(window.innerHeight-cy-margen),2*(cx-margen),2*(window.innerWidth-cx-margen));
+  const d=Math.max(24,Math.min(base,maximo));
+  sol.style.width=d+'px';
+  sol.style.height=d+'px';
+  sol.style.right='auto';
+  sol.style.left=(cx-d/2)+'px';
+  sol.style.top=(cy-d/2)+'px';
+}
+
+function alternarModoNoche(){
+  if(pistaActiva)mantenerPantallaEncendida();
+  modoNocheActivo=!modoNocheActivo;
+  document.body.classList.toggle('noche',modoNocheActivo);
+  btnNoche.setAttribute('aria-pressed',String(modoNocheActivo));
+
+  if(modoNocheActivo){
+    inicioNoche=Date.now();
+    try{
+      if(document.activeElement)document.activeElement.blur();
+      window.focus();
+    }catch(error){}
+    if(!document.getElementById('btnRestaurarNoche')){
+      const btnV=document.createElement('button');
+      btnV.id='btnRestaurarNoche';
+      btnV.type='button';
+      btnV.setAttribute('aria-label','Salir del modo noche');
+      btnV.title='Salir del modo noche';
+      btnV.innerHTML=ICONO_SOL;
+      btnV.addEventListener('click',alternarModoNoche);
+      document.body.appendChild(btnV);
+      posicionarSol();
+    }
+  }else{
+    const btnV=document.getElementById('btnRestaurarNoche');
+    if(btnV)btnV.remove();
+    focoBiblioteca(true);
+  }
+}
+btnNoche.addEventListener('click',alternarModoNoche);
+window.addEventListener('resize',posicionarSol);
+
+// Salir del modo noche con cualquier tecla útil del control remoto.
+document.addEventListener('keydown',e=>{
+  if(!modoNocheActivo||e.repeat)return;
+  if(Date.now()-inicioNoche<1200)return;
+  if(['Shift','Control','Alt','Meta','CapsLock'].includes(e.key))return;
+  e.preventDefault();
+  e.stopPropagation();
+  alternarModoNoche();
+},true);
+
+// ---------- TEMPORIZADOR PARA DORMIR ----------
+const opcionesDormir=[0,30,60,90];
+
+function actualizarEtiquetaDormir(){
+  if(!finDormir){
+    btnDormir.textContent='Dormir: apagado';
+    btnDormir.setAttribute('aria-label','Temporizador para dormir apagado');
+    return;
+  }
+  const restan=Math.max(1,Math.ceil((finDormir-Date.now())/60000));
+  btnDormir.textContent='Dormir: '+restan+' min';
+  btnDormir.setAttribute('aria-label','Detener música en '+restan+' minutos');
+}
+
+function cancelarDormir(){
+  clearInterval(intervaloDormir);
+  intervaloDormir=null;
+  finDormir=0;
+}
+
+function comprobarTemporizadorDormir(){
+  if(finDormir&&Date.now()>=finDormir){
+    cancelarDormir();
+    indiceDormir=0;
+    actualizarEtiquetaDormir();
+    detenerMusica();
+  }else if(finDormir){
+    actualizarEtiquetaDormir();
+  }
+}
+
+function detenerMusica(){
+  pistaActiva=null;
+  huboCorte=false;
+  detenerVigilante();
+  clearTimeout(recargaPendiente);
+  marcarSonando(null);
+
+  const iframe=reproductor.querySelector('iframe');
+  if(iframe){
+    iframe.src='about:blank';
+    setTimeout(()=>{
+      if(pistaActiva)return;
+      if(iframe.isConnected){
+        reproductor.innerHTML='<span class="aviso-player">Temporizador cumplido. Buenas noches.</span>';
+      }
+    },180);
+  }else{
+    reproductor.innerHTML='<span class="aviso-player">Temporizador cumplido. Buenas noches.</span>';
+  }
+  detenerPantallaEncendida();
+}
+
+btnDormir.addEventListener('click',()=>{
+  indiceDormir=(indiceDormir+1)%opcionesDormir.length;
+  cancelarDormir();
+  const minutos=opcionesDormir[indiceDormir];
+  if(minutos>0){
+    finDormir=Date.now()+minutos*60000;
+    intervaloDormir=setInterval(comprobarTemporizadorDormir,5000);
+  }
+  actualizarEtiquetaDormir();
+});
+
+// ---------- RECONEXIÓN AUTOMÁTICA ----------
+const UMBRAL_RECARGA=30000;
+
+function marcarCorte(desde){
+  if(huboCorte||!pistaActiva)return;
+  huboCorte=true;
+  inicioCorte=desde||Date.now();
+  setEstadoRed('Sin conexión… esperando que vuelva internet');
+}
+
+function recuperarConexion(){
+  if(!huboCorte||!pistaActiva)return;
+  huboCorte=false;
+  const duracion=Date.now()-inicioCorte;
+  if(duracion<UMBRAL_RECARGA){
+    setEstadoRed('');
+    return;
+  }
+
+  const discoActual=pistaActiva;
+  setEstadoRed('Conexión recuperada, retomando el disco…');
+  setTimeout(()=>{
+    if(pistaActiva!==discoActual)return;
+    recargarReproductor();
+    setTimeout(()=>{
+      if(pistaActiva===discoActual)setEstadoRed('');
+    },4500);
+  },1200);
+}
+
+function hayConexion(){
+  return new Promise(resolve=>{
+    if(typeof fetch!=='function'){
+      resolve(navigator.onLine!==false);
+      return;
+    }
+    let listo=false;
+    const fin=valor=>{
+      if(!listo){
+        listo=true;
+        resolve(valor);
+      }
+    };
+    const timeout=setTimeout(()=>fin(false),7000);
+    fetch('https://bandcamp.com/favicon.ico?_='+Date.now(),{
+      mode:'no-cors',cache:'no-store'
+    }).then(()=>{
+      clearTimeout(timeout);
+      fin(true);
+    }).catch(()=>{
+      clearTimeout(timeout);
+      fin(false);
+    });
+  });
+}
+
+function revisarRed(){
+  if(!pistaActiva)return;
+  hayConexion().then(ok=>{
+    if(!pistaActiva)return;
+    if(ok){
+      fallosRed=0;
+      primerFallo=0;
+      recuperarConexion();
+    }else{
+      if(!fallosRed)primerFallo=Date.now();
+      fallosRed++;
+      if(fallosRed>=2)marcarCorte(primerFallo);
+    }
+  });
+}
+
+function iniciarVigilante(){
+  if(!vigilante)vigilante=setInterval(revisarRed,15000);
+}
+function detenerVigilante(){
+  clearInterval(vigilante);
+  vigilante=null;
+  fallosRed=0;
+  primerFallo=0;
+}
+
+window.addEventListener('offline',()=>marcarCorte());
+window.addEventListener('online',recuperarConexion);
+
+renderBiblioteca();
+focoBiblioteca(false);
 </script>
 
 </body>

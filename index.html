@@ -36,7 +36,7 @@
     letter-spacing:.05rem;text-transform:uppercase;
     padding:.6rem 1rem;cursor:pointer;
   }
-  button:hover,button:focus{
+  button:hover,button:focus-visible{
     background:var(--acento-tenue);color:var(--hueso);
     border-color:var(--acento);outline:3px solid var(--acento);
     outline-offset:2px;
@@ -89,7 +89,7 @@
     overflow-wrap:anywhere;
   }
   .btn-play{width:100%;padding:.5rem .4rem}
-  .btn-play:hover,.btn-play:focus{outline:none}
+  .btn-play:hover,.btn-play:focus-visible{outline:none}
   .disco.reproduciendo .btn-play{background:var(--acento-tenue);color:var(--hueso);border-color:var(--acento)}
 
   #estadoRed{
@@ -103,14 +103,13 @@
   body.noche::after{content:"";position:fixed;inset:0;background:#000;z-index:9990}
   body.noche .marca,body.noche .controles,body.noche .biblioteca{visibility:hidden!important}
   body.noche{background:#000!important}
-  /* el reproductor sigue sonando pero 100% transparente, por si la TV lo dibujara por encima del fondo negro */
   body.noche .reproductor{opacity:0}
   body.noche,body.noche *{cursor:none}
   body.noche #estadoRed{display:none}
   body.noche iframe{pointer-events:none}
 
   #btnRestaurarNoche{
-    position:fixed;top:.7rem;right:1.4rem; /* respaldo: arriba a la derecha; el script lo pone justo sobre 'Modo noche' */
+    position:fixed;top:.7rem;right:1.4rem;
     width:clamp(76px,12vh,150px);height:clamp(76px,12vh,150px);
     padding:0;margin:0;border-radius:50%;
     -webkit-appearance:none;appearance:none;
@@ -124,7 +123,7 @@
     outline:none!important;box-shadow:none!important;
   }
   #btnRestaurarNoche svg{width:56%;height:56%;display:block}
-  a:focus,input:focus,iframe:focus{outline:3px solid var(--acento);outline-offset:2px}
+  a:focus-visible,input:focus-visible,iframe:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
   ::-webkit-scrollbar{width:8px}
   ::-webkit-scrollbar-track{background:var(--negro)}
   ::-webkit-scrollbar-thumb{background:var(--linea)}
@@ -153,7 +152,7 @@
   </div>
 
   <div class="reproductor" id="reproductor" aria-label="Reproductor de música">
-    <span class="aviso-player">Elegí un disco y apretá OK en ▶ Reproducir</span>
+    <span class="aviso-player" id="avisoPlayer">Elegí un disco y apretá OK en ▶ Reproducir</span>
   </div>
 
   <div class="controles">
@@ -182,12 +181,14 @@ const discos = [
 
 const AVISO_CURSOR='Si la música no arranca sola, activá el modo cursor en TV Bro y dale Play';
 const URL_ARTE='https://f4.bcbits.com/img/';
+const UMBRAL_RECARGA=30000;
+const OPCIONES_DORMIR=[0,30,60,90];
 
 function leerGuardado(clave){
-  try{return localStorage.getItem(clave)}catch(error){return null}
+  try{return localStorage.getItem(clave)}catch(_){return null}
 }
 function guardar(clave,valor){
-  try{localStorage.setItem(clave,valor)}catch(error){}
+  try{localStorage.setItem(clave,valor)}catch(_){}
 }
 
 let ultimoId=leerGuardado('surco_ultimo_id');
@@ -197,8 +198,14 @@ let pistaActiva=null;
 let huboCorte=false;
 let ultimoFoco=null;
 let temporizadorAviso=null;
+let temporizadorLimpiezaIframe=null;
+let temporizadorReconexion=null;
+let temporizadorOcultarEstado=null;
+let resizeTimer=null;
 let wakeLock=null;
+let wakeLockPromise=null;
 let videoFantasma=null;
+let canvasFantasma=null;
 let fantasmaIntervalo=null;
 let modoNocheActivo=false;
 let inicioNoche=0;
@@ -213,9 +220,20 @@ let recargaPendiente=null;
 
 const biblioteca=document.getElementById('biblioteca');
 const reproductor=document.getElementById('reproductor');
+const estadoRedEl=document.getElementById('estadoRed');
 const btnNoche=document.getElementById('btnNoche');
 const btnDormir=document.getElementById('btnDormir');
 let tarjetas=[];
+
+function mostrarAvisoReproductor(texto){
+  clearTimeout(temporizadorLimpiezaIframe);
+  reproductor.replaceChildren();
+  const span=document.createElement('span');
+  span.className='aviso-player';
+  span.id='avisoPlayer';
+  span.textContent=texto;
+  reproductor.appendChild(span);
+}
 
 function actualizarMarcaUltimo(){
   tarjetas.forEach(({card,disco})=>{
@@ -235,13 +253,15 @@ function actualizarMarcaUltimo(){
 }
 
 function renderBiblioteca(){
-  biblioteca.innerHTML='';
+  const frag=document.createDocumentFragment();
   tarjetas=[];
   discos.forEach(disco=>{
     const card=document.createElement('article');
     card.className='disco';
+
     const cab=document.createElement('div');
     cab.className='disco-cabecera';
+
     const anio=document.createElement('span');
     anio.className='anio';
     anio.textContent=disco.anio;
@@ -249,18 +269,19 @@ function renderBiblioteca(){
 
     const portada=document.createElement('div');
     portada.className='portada';
+
     const img=document.createElement('img');
     img.alt='Portada de '+disco.nombre;
     img.referrerPolicy='no-referrer';
     img.decoding='async';
-    img.loading='lazy';
+    img.loading='eager';
     const tamanos=['_2','_5'];
     let intento=0;
     img.addEventListener('error',()=>{
       intento++;
       if(intento<tamanos.length)img.src=URL_ARTE+disco.arte+tamanos[intento]+'.jpg';
       else img.remove();
-    });
+    },{passive:true});
     img.src=URL_ARTE+disco.arte+tamanos[0]+'.jpg';
     portada.appendChild(img);
 
@@ -277,9 +298,10 @@ function renderBiblioteca(){
     btn.addEventListener('focus',()=>{ultimoFoco=btn});
 
     card.append(cab,portada,nombre,btn);
-    biblioteca.appendChild(card);
+    frag.appendChild(card);
     tarjetas.push({card,btn,disco});
   });
+  biblioteca.replaceChildren(frag);
   actualizarMarcaUltimo();
   navegacionBiblioteca();
 }
@@ -354,20 +376,20 @@ function marcarSonando(id){
     t.card.classList.toggle('reproduciendo',activo);
     t.btn.textContent=activo?'♪ Sonando':'▶ Reproducir';
     t.btn.setAttribute('aria-label',(activo?'Álbum sonando: ':'Reproducir álbum ')+t.disco.nombre);
+    if(activo)t.btn.setAttribute('aria-current','true');
+    else t.btn.removeAttribute('aria-current');
   });
   actualizarMarcaUltimo();
 }
 
 function setEstadoRed(texto){
-  const el=document.getElementById('estadoRed');
-  if(el)el.textContent=texto;
+  if(estadoRedEl)estadoRedEl.textContent=texto;
 }
 function avisar(texto,ms){
   setEstadoRed(texto);
   clearTimeout(temporizadorAviso);
   temporizadorAviso=setTimeout(()=>{
-    const el=document.getElementById('estadoRed');
-    if(el&&el.textContent===texto)setEstadoRed('');
+    if(estadoRedEl&&estadoRedEl.textContent===texto)setEstadoRed('');
   },ms);
 }
 
@@ -377,6 +399,11 @@ function ejecutarDisco(disco){
     avisar('Este disco ya está seleccionado',3000);
     return;
   }
+
+  clearTimeout(temporizadorLimpiezaIframe);
+  clearTimeout(temporizadorReconexion);
+  clearTimeout(temporizadorOcultarEstado);
+  clearTimeout(recargaPendiente);
 
   pistaActiva=disco;
   huboCorte=false;
@@ -392,8 +419,7 @@ function ejecutarDisco(disco){
   iframe.setAttribute('allow','autoplay');
   iframe.setAttribute('loading','eager');
   iframe.src='https://bandcamp.com/EmbeddedPlayer/album='+encodeURIComponent(disco.id)+'/size=small/bgcol=1c1a16/linkcol=c98a3e/transparent=true/autoplay=true/';
-  reproductor.textContent='';
-  reproductor.appendChild(iframe);
+  reproductor.replaceChildren(iframe);
 
   avisar(AVISO_CURSOR,8000);
   iniciarVigilante();
@@ -416,24 +442,31 @@ function recargarReproductor(){
 async function pedirWakeLock(){
   if(wakeLock&&!wakeLock.released)return true;
   if(!('wakeLock'in navigator))return false;
-  try{
-    const nuevoLock=await navigator.wakeLock.request('screen');
-    wakeLock=nuevoLock;
-    nuevoLock.addEventListener('release',()=>{
-      if(wakeLock===nuevoLock)wakeLock=null;
-      if(pistaActiva&&document.visibilityState==='visible'&&!wakeLock&&!videoFantasma){
-        iniciarVideoFantasma();
-      }
-    },{once:true});
-    return true;
-  }catch(error){
-    return false;
-  }
+  if(wakeLockPromise)return wakeLockPromise;
+
+  wakeLockPromise=(async()=>{
+    try{
+      const nuevoLock=await navigator.wakeLock.request('screen');
+      wakeLock=nuevoLock;
+      nuevoLock.addEventListener('release',()=>{
+        if(wakeLock===nuevoLock)wakeLock=null;
+        if(pistaActiva&&document.visibilityState==='visible'&&!wakeLock&&!videoFantasma){
+          iniciarVideoFantasma();
+        }
+      },{once:true});
+      return true;
+    }catch(_){
+      return false;
+    }finally{
+      wakeLockPromise=null;
+    }
+  })();
+  return wakeLockPromise;
 }
 
 function iniciarVideoFantasma(){
   if(videoFantasma){
-    videoFantasma.play().catch(()=>{});
+    videoFantasma.play().catch(()=>{detenerVideoFantasma()});
     return;
   }
   try{
@@ -449,6 +482,7 @@ function iniciarVideoFantasma(){
       ctx.fillRect(0,0,16,16);
     };
     dibujar();
+    clearInterval(fantasmaIntervalo);
     fantasmaIntervalo=setInterval(dibujar,1000);
 
     const video=document.createElement('video');
@@ -459,11 +493,10 @@ function iniciarVideoFantasma(){
     video.setAttribute('aria-hidden','true');
     video.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;';
     document.body.appendChild(video);
+    canvasFantasma=canvas;
     videoFantasma=video;
-    video.play().catch(()=>{
-      detenerVideoFantasma();
-    });
-  }catch(error){
+    video.play().catch(()=>{detenerVideoFantasma()});
+  }catch(_){
     detenerVideoFantasma();
   }
 }
@@ -479,37 +512,43 @@ function detenerVideoFantasma(){
       }
       videoFantasma.srcObject=null;
       videoFantasma.remove();
-    }catch(error){}
+    }catch(_){}
     videoFantasma=null;
   }
+  canvasFantasma=null;
 }
 
 function detenerPantallaEncendida(){
   if(wakeLock){
-    const lock= wakeLock;
+    const lock=wakeLock;
     wakeLock=null;
-    try{lock.release()}catch(error){}
+    try{lock.release()}catch(_){}
   }
   detenerVideoFantasma();
 }
 
-function mantenerPantallaEncendida(){
-  // Las dos técnicas a la vez: algunas TV aceptan el Wake Lock pero igual muestran el salvapantallas,
-  // y el video fantasma (que el sistema toma como "video en reproducción") cubre ese caso.
-  pedirWakeLock();
-  iniciarVideoFantasma();
+async function mantenerPantallaEncendida(){
+  const ok=await pedirWakeLock();
+  if(ok){
+    if(videoFantasma)detenerVideoFantasma();
+  }else{
+    if(!videoFantasma)iniciarVideoFantasma();
+  }
 }
 
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'){
     if(pistaActiva)mantenerPantallaEncendida();
-    if(videoFantasma)videoFantasma.play().catch(()=>{});
     comprobarTemporizadorDormir();
   }else if(videoFantasma){
     videoFantasma.pause();
   }
 });
-window.addEventListener('pageshow',comprobarTemporizadorDormir);
+window.addEventListener('pageshow',()=>{
+  comprobarTemporizadorDormir();
+  if(pistaActiva)mantenerPantallaEncendida();
+});
+window.addEventListener('pagehide',detenerPantallaEncendida);
 
 // ---------- MODO NOCHE ----------
 const ICONO_SOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">'+
@@ -517,16 +556,14 @@ const ICONO_SOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
   '<path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/>'+
   '</svg>';
 
-// El sol se coloca justo encima del botón "Modo noche" (que queda oculto debajo),
-// así se entiende que es el mismo lugar para apagar y para volver.
 function posicionarSol(){
+  if(!modoNocheActivo)return;
   const sol=document.getElementById('btnRestaurarNoche');
   if(!sol)return;
   const r=btnNoche.getBoundingClientRect();
   const cx=r.left+r.width/2;
   const cy=r.top+r.height/2;
   const margen=4;
-  // tamaño normal (el del CSS), pero sin pasarse del borde de la pantalla para poder quedar CENTRADO sobre el botón
   sol.style.width='';
   sol.style.height='';
   const base=sol.offsetWidth||76;
@@ -550,9 +587,10 @@ function alternarModoNoche(){
     try{
       if(document.activeElement)document.activeElement.blur();
       window.focus();
-    }catch(error){}
-    if(!document.getElementById('btnRestaurarNoche')){
-      const btnV=document.createElement('button');
+    }catch(_){}
+    let btnV=document.getElementById('btnRestaurarNoche');
+    if(!btnV){
+      btnV=document.createElement('button');
       btnV.id='btnRestaurarNoche';
       btnV.type='button';
       btnV.setAttribute('aria-label','Salir del modo noche');
@@ -560,8 +598,8 @@ function alternarModoNoche(){
       btnV.innerHTML=ICONO_SOL;
       btnV.addEventListener('click',alternarModoNoche);
       document.body.appendChild(btnV);
-      posicionarSol();
     }
+    posicionarSol();
   }else{
     const btnV=document.getElementById('btnRestaurarNoche');
     if(btnV)btnV.remove();
@@ -569,21 +607,22 @@ function alternarModoNoche(){
   }
 }
 btnNoche.addEventListener('click',alternarModoNoche);
-window.addEventListener('resize',posicionarSol);
+window.addEventListener('resize',()=>{
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(posicionarSol,100);
+});
 
-// Salir del modo noche con cualquier tecla útil del control remoto.
 document.addEventListener('keydown',e=>{
   if(!modoNocheActivo||e.repeat)return;
   if(Date.now()-inicioNoche<1200)return;
   if(['Shift','Control','Alt','Meta','CapsLock'].includes(e.key))return;
+  if(e.target&&e.target.id==='btnRestaurarNoche'&&(e.key==='Enter'||e.key===' '))return;
   e.preventDefault();
   e.stopPropagation();
   alternarModoNoche();
 },true);
 
 // ---------- TEMPORIZADOR PARA DORMIR ----------
-const opcionesDormir=[0,30,60,90];
-
 function actualizarEtiquetaDormir(){
   if(!finDormir){
     btnDormir.textContent='Dormir: apagado';
@@ -617,27 +656,28 @@ function detenerMusica(){
   huboCorte=false;
   detenerVigilante();
   clearTimeout(recargaPendiente);
+  clearTimeout(temporizadorReconexion);
+  clearTimeout(temporizadorOcultarEstado);
+  setEstadoRed('');
   marcarSonando(null);
 
   const iframe=reproductor.querySelector('iframe');
   if(iframe){
     iframe.src='about:blank';
-    setTimeout(()=>{
+    temporizadorLimpiezaIframe=setTimeout(()=>{
       if(pistaActiva)return;
-      if(iframe.isConnected){
-        reproductor.innerHTML='<span class="aviso-player">Temporizador cumplido. Buenas noches.</span>';
-      }
+      mostrarAvisoReproductor('Temporizador cumplido. Buenas noches.');
     },180);
   }else{
-    reproductor.innerHTML='<span class="aviso-player">Temporizador cumplido. Buenas noches.</span>';
+    mostrarAvisoReproductor('Temporizador cumplido. Buenas noches.');
   }
   detenerPantallaEncendida();
 }
 
 btnDormir.addEventListener('click',()=>{
-  indiceDormir=(indiceDormir+1)%opcionesDormir.length;
+  indiceDormir=(indiceDormir+1)%OPCIONES_DORMIR.length;
   cancelarDormir();
-  const minutos=opcionesDormir[indiceDormir];
+  const minutos=OPCIONES_DORMIR[indiceDormir];
   if(minutos>0){
     finDormir=Date.now()+minutos*60000;
     intervaloDormir=setInterval(comprobarTemporizadorDormir,5000);
@@ -646,58 +686,68 @@ btnDormir.addEventListener('click',()=>{
 });
 
 // ---------- RECONEXIÓN AUTOMÁTICA ----------
-const UMBRAL_RECARGA=30000;
-
 function marcarCorte(desde){
   if(huboCorte||!pistaActiva)return;
   huboCorte=true;
   inicioCorte=desde||Date.now();
+  clearTimeout(temporizadorReconexion);
+  clearTimeout(temporizadorOcultarEstado);
   setEstadoRed('Sin conexión… esperando que vuelva internet');
 }
 
-function recuperarConexion(){
+async function recuperarConexion(){
   if(!huboCorte||!pistaActiva)return;
-  huboCorte=false;
   const duracion=Date.now()-inicioCorte;
   if(duracion<UMBRAL_RECARGA){
+    huboCorte=false;
     setEstadoRed('');
     return;
   }
 
+  const hayRed=await hayConexion();
+  if(!huboCorte||!pistaActiva||!hayRed)return;
+
+  huboCorte=false;
   const discoActual=pistaActiva;
   setEstadoRed('Conexión recuperada, retomando el disco…');
-  setTimeout(()=>{
+  clearTimeout(temporizadorReconexion);
+  temporizadorReconexion=setTimeout(async()=>{
     if(pistaActiva!==discoActual)return;
+    const sigueOnline=await hayConexion();
+    if(pistaActiva!==discoActual||!sigueOnline)return;
     recargarReproductor();
-    setTimeout(()=>{
+    clearTimeout(temporizadorOcultarEstado);
+    temporizadorOcultarEstado=setTimeout(()=>{
       if(pistaActiva===discoActual)setEstadoRed('');
     },4500);
   },1200);
 }
 
 function hayConexion(){
+  if(typeof navigator!=='undefined'&&navigator.onLine===false){
+    return Promise.resolve(false);
+  }
   return new Promise(resolve=>{
     if(typeof fetch!=='function'){
-      resolve(navigator.onLine!==false);
+      resolve(true);
       return;
     }
     let listo=false;
+    const controller=typeof AbortController==='function'?new AbortController():null;
     const fin=valor=>{
       if(!listo){
         listo=true;
+        clearTimeout(timeout);
+        if(controller)controller.abort();
         resolve(valor);
       }
     };
-    const timeout=setTimeout(()=>fin(false),7000);
+    const timeout=setTimeout(()=>fin(false),8000);
     fetch('https://bandcamp.com/favicon.ico?_='+Date.now(),{
-      mode:'no-cors',cache:'no-store'
-    }).then(()=>{
-      clearTimeout(timeout);
-      fin(true);
-    }).catch(()=>{
-      clearTimeout(timeout);
-      fin(false);
-    });
+      mode:'no-cors',
+      cache:'no-store',
+      signal:controller?controller.signal:undefined
+    }).then(()=>fin(true)).catch(()=>fin(false));
   });
 }
 
@@ -728,7 +778,9 @@ function detenerVigilante(){
 }
 
 window.addEventListener('offline',()=>marcarCorte());
-window.addEventListener('online',recuperarConexion);
+window.addEventListener('online',()=>{
+  if(huboCorte)recuperarConexion();
+});
 
 renderBiblioteca();
 focoBiblioteca(false);

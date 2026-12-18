@@ -1,148 +1,981 @@
-
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
-<meta name="robots" content="noindex,nofollow">
 <title>Surco — Mastifal</title>
 <style>
-:root{--bg:#000;--panel:#0a0a0a;--text:#e8e4da;--muted:#777168;--accent:#c98a3e;--accent-dark:#5a3f1f;--line:#211d17;--player-h:44px}
-*{box-sizing:border-box}
-html{font-size:clamp(12px,1.8vh,22px);background:var(--bg)}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:"Courier New",monospace;display:flex;flex-direction:column}
-body.modal-open{overflow:hidden}
-button{font:inherit;color:var(--accent);background:var(--panel);border:1px solid var(--accent-dark);padding:.65rem .9rem;text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
-button:focus-visible{outline:3px solid var(--accent);outline-offset:3px;background:#21170c;color:var(--text)}
-button:disabled{opacity:.35;cursor:default}
-.topbar{display:flex;align-items:center;gap:1rem;padding:.7rem 1.2rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.brand{display:flex;align-items:baseline;gap:.65rem;white-space:nowrap}
-.brand-mark{font-size:1.4rem;color:var(--accent)}
-.brand h1{font-size:1.45rem;letter-spacing:.08em;margin:0}
-.brand small{color:var(--muted);letter-spacing:.16em}
-.player{flex:1;min-width:220px;height:var(--player-h);display:flex;align-items:center}
-.player iframe{width:100%;height:var(--player-h);border:0}
-.player-note{font-size:.85rem;color:var(--muted);line-height:1.35}
-.controls{display:flex;gap:.5rem;flex-wrap:wrap}
-.library{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem;padding:1rem 1.2rem;align-content:center}
-.album{min-width:0;background:var(--panel);border:1px solid var(--line);padding:.55rem;display:flex;flex-direction:column;align-items:center;gap:.45rem}
-.album.selected{border-color:var(--accent);background:#120e08}
-.album-head{width:100%;display:flex;justify-content:space-between;gap:.3rem;color:var(--muted);font-size:.8rem}
-.album-head strong{color:var(--text)}
-.cover{width:min(100%,min(22vh,24vw));aspect-ratio:1;background:radial-gradient(circle,#5a3f1f 0 9%,#000 10% 12%,transparent 13%),repeating-radial-gradient(circle,#0c0b09 0 3px,#17150f 3px 4px);border:1px solid var(--line);overflow:hidden}
-.cover img{width:100%;height:100%;object-fit:cover;display:block}
-.album-name{width:100%;min-height:2.5em;display:grid;place-items:center;text-align:center;font-size:.95rem;overflow-wrap:anywhere}
-.play{width:100%;padding:.55rem .3rem}
-#status{position:fixed;z-index:20;top:5.5rem;left:50%;transform:translateX(-50%);max-width:90vw;padding:.55rem .9rem;background:#120e08;border:1px solid var(--accent-dark);color:var(--accent);text-align:center;font-size:.85rem}
-#status:empty{display:none}
-#lyricsModal[hidden]{display:none}
-#lyricsModal{position:fixed;inset:0;z-index:1000;background:#000;color:var(--text);display:flex;flex-direction:column;padding:1rem 1.5rem}
-.modal-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:.8rem}
-.modal-meta{min-width:0;flex:1}
-.modal-album{font-size:.8rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase}
-.modal-title{font-size:1.55rem;color:var(--accent);margin:.3rem 0 0;overflow-wrap:anywhere}
-.modal-buttons{display:flex;gap:.4rem;flex-wrap:wrap}
-.modal-buttons button{font-size:.8rem;padding:.5rem .7rem}
-.lyrics-body{flex:1;overflow-y:auto;max-width:78ch;width:100%;margin:0 auto;padding:1.2rem .3rem 2rem;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:var(--lyrics-size,1.55rem);outline:none}
-.lyrics-body:focus-visible{outline:2px solid var(--accent-dark);outline-offset:-2px}
-.empty{color:var(--muted);text-align:center;padding:3rem 1rem;font-size:1rem}
-body.night .topbar,body.night .library{visibility:hidden}
-body.night .player{opacity:0}
-body.night,body.night *{cursor:none}
-body.night{background:#000}
-#restoreNight{position:fixed;z-index:2000;right:1rem;top:1rem;width:64px;height:64px;border-radius:50%;padding:0;background:#000;color:#3f2b13;border-color:#241809;font-size:2rem}
-#restoreNight[hidden]{display:none}
-@media(max-width:900px){.library{grid-template-columns:repeat(3,minmax(0,1fr));align-content:start}.cover{width:min(100%,24vw)}}
-@media(max-width:560px){.library{grid-template-columns:repeat(2,minmax(0,1fr));padding:.7rem;gap:.55rem}.topbar{padding:.6rem}.brand small{display:none}.player{order:3;flex-basis:100%}.cover{width:min(100%,34vw)}#lyricsModal{padding:.7rem}.modal-title{font-size:1.2rem}.modal-buttons button{font-size:.7rem;padding:.4rem}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+  :root{
+    --negro:#000;
+    --carbon:#0d0b08;
+    --hueso:#efeadf;
+    --hueso-tenue:#8f897b;
+    --acento:#d9954a;
+    --acento-tenue:#5e4120;
+    --linea:#24201a;
+    --cols:5;
+    --filas:2;
+    --alto-player:42px;
+    --cover:min(
+      calc((100vh - var(--alto-player) - 3.6rem - (var(--filas) - 1)*1rem)/var(--filas) - 9rem),
+      calc((100vw - 2.8rem - (var(--cols) - 1)*1rem)/var(--cols) - 1.2rem)
+    );
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{font-size:clamp(12px,1.9vh,26px);background:var(--negro)}
+  body{
+    background:var(--negro);color:var(--hueso);
+    font-family:'Courier New','DejaVu Sans Mono','Roboto Mono',monospace;
+    min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;
+  }
+  button{
+    background:#14100a;border:1px solid var(--acento-tenue);
+    color:var(--acento);font-family:inherit;font-size:.95rem;
+    letter-spacing:.05rem;text-transform:uppercase;
+    padding:.6rem 1rem;cursor:pointer;
+  }
+  button:disabled{opacity:.35}
+  button:hover,button:focus{
+    background:var(--acento-tenue);color:#fff;
+    border-color:var(--acento);outline:3px solid var(--acento);
+    outline-offset:2px;
+  }
+
+  .barra{
+    display:flex;align-items:center;gap:1rem;padding:.7rem 1.4rem;
+    border-bottom:1px solid var(--linea);flex-shrink:0;
+  }
+  .marca{display:flex;align-items:baseline;gap:.7rem;flex-shrink:0}
+  .marca .surco-icono{font-size:1.3rem;color:var(--acento)}
+  .marca h1{font-size:1.5rem;font-weight:700;letter-spacing:.07rem;text-transform:uppercase}
+  .marca .sub{color:var(--hueso-tenue);font-size:.75rem;letter-spacing:.18rem;text-transform:uppercase}
+  .reproductor{flex:1;min-width:0;height:var(--alto-player);display:flex;align-items:center}
+  .reproductor iframe{width:100%;height:var(--alto-player);border:0;outline:none}
+  .aviso-player{color:var(--hueso-tenue);font-size:.95rem;line-height:1.3}
+  .controles{display:flex;gap:.7rem;flex-shrink:0}
+
+  .biblioteca{
+    flex:1;display:flex;flex-wrap:wrap;justify-content:center;
+    align-content:center;gap:1rem;padding:.9rem 1.4rem;
+  }
+  .disco{
+    width:calc((100% - (var(--cols) - 1)*1rem)/var(--cols));
+    min-width:0;background:var(--carbon);border:1px solid var(--linea);
+    padding:.55rem;display:flex;flex-direction:column;align-items:center;gap:.4rem;
+  }
+  .disco:focus-within{border-color:var(--acento);background:#21160a;outline:4px solid var(--acento);outline-offset:-4px}
+  .disco.reproduciendo{border-color:var(--acento);background:#17100a}
+  .disco-cabecera{
+    width:100%;display:flex;justify-content:space-between;align-items:center;
+    gap:.3rem;font-size:.9rem;letter-spacing:.1rem;color:var(--hueso-tenue);
+    min-height:1.2rem;line-height:1.2rem;
+  }
+  .disco-cabecera .anio{color:var(--hueso);font-weight:700}
+  .marca-ultimo{color:var(--acento);letter-spacing:.04rem;font-size:.8rem}
+  .portada{
+    width:var(--cover);height:var(--cover);max-width:100%;flex-shrink:0;
+    border:1px solid var(--linea);
+    background:
+      radial-gradient(circle,var(--acento-tenue) 0 9%,#000 10% 12%,transparent 13%),
+      repeating-radial-gradient(circle,#0c0b09 0 3px,#17150f 3px 4px);
+    overflow:hidden;
+  }
+  .portada img{display:block;width:100%;height:100%;object-fit:cover}
+  .disco.reproduciendo .portada{border-color:var(--acento)}
+  .disco-nombre{
+    width:100%;font-size:1.05rem;line-height:1.2;text-align:center;
+    min-height:2.6rem;display:flex;align-items:center;justify-content:center;
+    overflow-wrap:anywhere;
+  }
+  .btn-play{width:100%;padding:.5rem .4rem}
+  .btn-play:hover,.btn-play:focus{outline:none}
+  .disco.reproduciendo .btn-play{background:var(--acento-tenue);color:var(--hueso);border-color:var(--acento)}
+
+  #estadoRed{
+    position:fixed;left:50%;top:calc(var(--alto-player) + 2rem);transform:translateX(-50%);
+    max-width:90vw;text-align:center;background:#150f07;
+    border:1px solid var(--acento);color:var(--hueso);
+    font-size:1rem;padding:.5rem 1rem;z-index:20;
+  }
+  #estadoRed:empty{display:none}
+
+  body.noche::after{content:"";position:fixed;inset:0;background:#000;z-index:9990}
+  body.noche .marca,body.noche .controles,body.noche .biblioteca,body.noche .letras{visibility:hidden!important}
+  body.noche{background:#000!important}
+  /* el reproductor sigue sonando pero 100% transparente, por si la TV lo dibujara por encima del fondo negro */
+  body.noche .reproductor{opacity:0}
+  body.noche,body.noche *{cursor:none}
+  body.noche #estadoRed{display:none}
+  body.noche iframe{pointer-events:none}
+
+  #btnRestaurarNoche{
+    position:fixed;top:.7rem;right:1.4rem; /* respaldo: arriba a la derecha; el script lo pone justo sobre 'Modo noche' */
+    width:clamp(76px,12vh,150px);height:clamp(76px,12vh,150px);
+    padding:0;margin:0;border-radius:50%;
+    -webkit-appearance:none;appearance:none;
+    border:2px solid #100b05;background:#000;color:#241809;
+    box-shadow:none;text-shadow:none;filter:none;-webkit-tap-highlight-color:transparent;
+    display:flex;align-items:center;justify-content:center;
+    z-index:9999;opacity:1;
+  }
+  #btnRestaurarNoche:hover,#btnRestaurarNoche:focus,#btnRestaurarNoche:focus-visible,#btnRestaurarNoche:active{
+    background:#000!important;color:#3f2b13!important;border-color:#241809!important;
+    outline:none!important;box-shadow:none!important;
+  }
+  #btnRestaurarNoche svg{width:56%;height:56%;display:block}
+
+  /* ---------- LETRAS ---------- */
+  #btnLetras{display:inline-block}
+  .letras{
+    position:fixed;inset:0;z-index:9000;background:#070504;color:var(--hueso);
+    display:flex;flex-direction:column;
+  }
+  .letras[hidden]{display:none}
+  .letras-cab{
+    flex-shrink:0;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;
+    padding:.8rem 1.4rem;border-bottom:1px solid var(--linea);background:#0d0a07;
+  }
+  .letras-titulos{flex:1;min-width:12rem}
+  .letras-disco{color:var(--acento);font-size:.85rem;letter-spacing:.15rem;text-transform:uppercase}
+  .letras-tema{font-size:1.45rem;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+  .letras-contador{color:var(--hueso-tenue);font-size:.9rem;letter-spacing:.1rem;margin-top:.15rem}
+  .letras-botones{display:flex;gap:.6rem;flex-wrap:wrap}
+  .letras-cuerpo{
+    flex:1;overflow-y:auto;overflow-x:hidden;padding:1.6rem 1.4rem 4rem;
+    scroll-behavior:auto;-webkit-overflow-scrolling:touch;
+    border-left:6px solid transparent;
+  }
+  .letras-cuerpo:focus{outline:none;border-left-color:var(--acento)}
+  .letras-texto{
+    max-width:34em;margin:0 auto;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;
+    font-family:Georgia,'DejaVu Serif','Noto Serif',serif;
+    font-size:var(--letras-tam,1.7rem);line-height:1.6;color:#f4efe4;
+  }
+  .letras-texto.vacio{color:var(--hueso-tenue);font-family:inherit;font-size:1.2rem;padding-top:12vh}
+  .letras-ayuda{
+    position:absolute;left:0;right:0;bottom:0;padding:.45rem 1rem;text-align:center;
+    font-size:.8rem;color:var(--hueso-tenue);background:linear-gradient(transparent,#070504 55%);
+    pointer-events:none;letter-spacing:.05rem;
+  }
+  a:focus,input:focus,iframe:focus{outline:3px solid var(--acento);outline-offset:2px}
+  ::-webkit-scrollbar{width:8px}
+  ::-webkit-scrollbar-track{background:var(--negro)}
+  ::-webkit-scrollbar-thumb{background:var(--linea)}
+
+  @media(max-width:1100px){.marca .sub{display:none}}
+  @media(max-width:760px){
+    html{font-size:12px}
+    :root{--cols:3;--filas:3}
+    .barra{flex-wrap:wrap}
+    .reproductor{order:3;flex-basis:100%}
+    .biblioteca{align-content:flex-start}
+    .portada{width:min(var(--cover),100%);height:auto;aspect-ratio:1}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+  }
 </style>
 </head>
 <body>
-<header class="topbar" id="topbar">
-  <div class="brand"><span class="brand-mark" aria-hidden="true">◐</span><h1>Surco</h1><small>MASTIFAL</small></div>
-  <div class="player" id="player" aria-label="Reproductor de música"><span class="player-note">Elegí un disco y presioná OK en Reproducir.</span></div>
-  <div class="controls">
-    <button id="nightButton" type="button" aria-pressed="false">Modo noche</button>
-    <button id="sleepButton" type="button">Dormir: apagado</button>
-    <button id="lyricsButton" type="button" hidden>Ver letras</button>
+
+<header class="barra" id="barra">
+  <div class="marca">
+    <span class="surco-icono" aria-hidden="true">◐</span>
+    <h1>Surco</h1>
+    <span class="sub">mastifal</span>
+  </div>
+
+  <div class="reproductor" id="reproductor" aria-label="Reproductor de música">
+    <span class="aviso-player">Elegí un disco y apretá OK en ▶ Reproducir</span>
+  </div>
+
+  <div class="controles">
+    <button id="btnLetras" type="button">Letras</button>
+    <button id="btnNoche" type="button" aria-pressed="false">Modo noche</button>
+    <button id="btnDormir" type="button">Dormir: apagado</button>
   </div>
 </header>
-<main class="library" id="library" aria-label="Álbumes de Mastifal"></main>
-<div id="status" role="status" aria-live="polite"></div>
-<section id="lyricsModal" role="dialog" aria-modal="true" aria-labelledby="lyricsTitle" hidden>
-  <header class="modal-head">
-    <div class="modal-meta"><div id="lyricsAlbum" class="modal-album"></div><h2 id="lyricsTitle" class="modal-title"></h2></div>
-    <div class="modal-buttons">
-      <button id="prevTrack" type="button" aria-label="Tema anterior">◀ Anterior</button>
-      <button id="nextTrack" type="button" aria-label="Tema siguiente">Siguiente ▶</button>
-      <button id="smallerText" type="button" aria-label="Achicar texto">A−</button>
-      <button id="largerText" type="button" aria-label="Agrandar texto">A+</button>
-{id:"2618750961",name:"Cultura Brutal",year:"2015",art:"a3257950735"},
-{id:"2990449223",name:"Rock Podrido",year:"2013",art:"a2786432228"},
-{id:"351984198",name:"Intermundia",year:"2010",art:"a3344025124"},
-{id:"1071707673",name:"Vehemente",year:"2007",art:"a1603203683"},
-{id:"2676480863",name:"Carnívora",year:"2005",art:"a0779050392"},
-{id:"1166708211",name:"Desde las Tinieblas",year:"2003",art:"a2190813828"},
-{id:"2403911488",name:"Holocausto Mental",year:"2000",art:"a0724588263"},
-{id:"4204374945",name:"Ebola",year:"1998",art:"a3438235297"}
+
+<main class="biblioteca" id="biblioteca" aria-label="Discos de Mastifal"></main>
+<div id="estadoRed" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<section id="letras" class="letras" role="dialog" aria-modal="true" aria-labelledby="letrasTema" hidden>
+  <div class="letras-cab">
+    <div class="letras-titulos">
+      <div class="letras-disco" id="letrasDisco"></div>
+      <div class="letras-tema" id="letrasTema"></div>
+      <div class="letras-contador" id="letrasContador"></div>
+    </div>
+    <div class="letras-botones">
+      <button id="letrasAnt" type="button">◀ Anterior</button>
+      <button id="letrasSig" type="button">Siguiente ▶</button>
+      <button id="letrasMenos" type="button" aria-label="Letra más chica">A−</button>
+      <button id="letrasMas" type="button" aria-label="Letra más grande">A+</button>
+      <button id="letrasCerrar" type="button">✕ Cerrar</button>
+    </div>
+  </div>
+  <div class="letras-cuerpo" id="letrasCuerpo" tabindex="0">
+    <div class="letras-texto" id="letrasTexto"></div>
+  </div>
+  <div class="letras-ayuda">◀ ▶ cambia de tema · ▲ ▼ desplaza · Atrás cierra</div>
+</section>
+
+<script>
+'use strict';
+
+const discos = [
+  {id:"1040430656",nombre:'Lado "B a D"',anio:"2020",arte:"a1931479180"},
+  {id:"2618750961",nombre:"Cultura Brutal",anio:"2015",arte:"a3257950735"},
+  {id:"2990449223",nombre:"Rock Podrido",anio:"2013",arte:"a2786432228"},
+  {id:"351984198",nombre:"Intermundia",anio:"2010",arte:"a3344025124"},
+  {id:"1071707673",nombre:"Vehemente",anio:"2007",arte:"a1603203683"},
+  {id:"2676480863",nombre:"Carnívora",anio:"2005",arte:"a0779050392"},
+  {id:"1166708211",nombre:"Desde las Tinieblas",anio:"2003",arte:"a2190813828"},
+  {id:"2403911488",nombre:"Holocausto Mental",anio:"2000",arte:"a0724588263"},
+  {id:"4204374945",nombre:"Ebola",anio:"1998",arte:"a3438235297"}
 ];
-const $=id=>document.getElementById(id);
-const library=$("library"),player=$("player"),status=$("status");
-let selectedAlbum=null,lastFocus=null,night=false,sleepMinutes=0,sleepDeadline=0,sleepInterval=null;
-let lyricsData=null,trackIndex=0,lyricsSize=1.55,modalOpen=false,fetchController=null,fetchToken=0,focusBeforeModal=null;
-let wakeLock=null,ghostVideo=null,ghostInterval=null;
-let reconnectInterval=null,offlineSince=0,consecutiveFailures=0,firstFailure=0;
-let nightStartTime=0;
-const sleepOptions=[0,30,60,90];
-function notify(message,ms=3500){status.textContent=message;clearTimeout(notify.timer);notify.timer=setTimeout(()=>status.textContent="",ms)}
-function safeRead(key){try{return localStorage.getItem(key)}catch(_){return null}}
-function safeWrite(key,value){try{localStorage.setItem(key,value)}catch(_){}}
-function renderLibrary(){library.replaceChildren();ALBUMS.forEach(album=>{const card=document.createElement("article");card.className="album";card.dataset.id=album.id;const head=document.createElement("div");head.className="album-head";const year=document.createElement("strong");year.textContent=album.year;head.append(year);const cover=document.createElement("div");cover.className="cover";const img=document.createElement("img");img.alt="Portada de "+album.name;img.loading="lazy";img.referrerPolicy="no-referrer";let size=2;img.src=`https://f4.bcbits.com/img/${album.art}_${size}.jpg`;img.addEventListener("error",()=>{if(size===2){size=5;img.src=`https://f4.bcbits.com/img/${album.art}_${size}.jpg`}else img.remove()});cover.append(img);const name=document.createElement("div");name.className="album-name";name.textContent=album.name;const button=document.createElement("button");button.className="play";button.type="button";button.textContent="▶ Reproducir";button.setAttribute("aria-label","Reproducir álbum "+album.name);button.addEventListener("click",()=>selectAlbum(album));button.addEventListener("focus",()=>lastFocus=button);card.append(head,cover,name,button);library.append(card)});updateSelection()}
-function albumButtons(){return [...library.querySelectorAll(".play")]}
-function updateSelection(){[...library.children].forEach(card=>{const active=selectedAlbum&&card.dataset.id===selectedAlbum.id;card.classList.toggle("selected",!!active);const button=card.querySelector("button");button.textContent=active?"♪ Seleccionado":"▶ Reproducir";button.setAttribute("aria-current",active?"true":"false");}$("lyricsButton").hidden=!selectedAlbum}
-function focusLibrary(preferSelected=true){const buttons=albumButtons(),active=selectedAlbum&&buttons.find(b=>b.closest(".album").dataset.id===selectedAlbum.id);const target=(preferSelected&&active)||(lastFocus&&lastFocus.isConnected?lastFocus:null)||buttons[0];if(target)target.focus()}
-async function requestWakeLock(){if(wakeLock&&!wakeLock.released)return true;if(!("wakeLock"in navigator))return false;try{wakeLock=await navigator.wakeLock.request("screen");wakeLock.addEventListener("release",()=>{wakeLock=null;if(selectedAlbum&&document.visibilityState==="visible")requestWakeLock()},{once:true});return true}catch(_){return false}}
-function startGhost(){if(ghostVideo){ghostVideo.play().catch(()=>{});return}try{const canvas=document.createElement("canvas");canvas.width=16;canvas.height=16;const ctx=canvas.getContext("2d");if(!ctx||typeof canvas.captureStream!=="function")return;let t=0;const draw=()=>{t=1-t;ctx.fillStyle=t?"#010101":"#000000";ctx.fillRect(0,0,16,16)};draw();ghostInterval=setInterval(draw,1000);const video=document.createElement("video");video.srcObject=canvas.captureStream(1);video.muted=true;video.loop=true;video.setAttribute("playsinline","");video.style.cssText="position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none";document.body.appendChild(video);ghostVideo=video;video.play().catch(()=>{stopGhost()})}catch(_){stopGhost()}}
-function stopGhost(){clearInterval(ghostInterval);ghostInterval=null;if(ghostVideo){try{ghostVideo.pause();if(ghostVideo.srcObject)ghostVideo.srcObject.getTracks().forEach(t=>t.stop());ghostVideo.srcObject=null;ghostVideo.remove()}catch(_){}ghostVideo=null}}
-async function keepScreenOn(){const ok=await requestWakeLock();if(!ok)startGhost()}
-function stopKeepScreenOn(){if(wakeLock){try{wakeLock.release()}catch(_){}wakeLock=null}stopGhost()}
-function checkNetwork(){return new Promise(resolve=>{if(typeof fetch!=="function"){resolve(navigator.onLine!==false);return}let done=false;const finish=v=>{if(!done){done=true;resolve(v)}};const timeout=setTimeout(()=>finish(false),7000);fetch("https://bandcamp.com/favicon.ico?_="+Date.now(),{mode:"no-cors",cache:"no-store"}).then(()=>{clearTimeout(timeout);finish(true)}).catch(()=>{clearTimeout(timeout);finish(false)})})
-function startReconnectWatch(){if(reconnectInterval)return;reconnectInterval=setInterval(async()=>{if(!selectedAlbum)return;const ok=await checkNetwork();if(ok){const recovered=offlineSince;consecutiveFailures=0;firstFailure=0;offlineSince=0;if(recovered&&(Date.now()-recovered)>=30000){const album=selectedAlbum;notify("Conexión recuperada. Recargando el disco...",3500);setTimeout(()=>{if(selectedAlbum!==album)return;const iframe=player.querySelector("iframe");if(iframe){const src=iframe.src;iframe.src="about:blank";setTimeout(()=>{if(selectedAlbum===album&&iframe.isConnected)iframe.src=src},250)}},1200)}else{if(!consecutiveFailures)firstFailure=Date.now();consecutiveFailures++;if(consecutiveFailures>=2&&!offlineSince){offlineSince=firstFailure;notify("Sin conexión. Esperando que vuelva internet...",5000)}}}),15000}}
-function stopReconnectWatch(){clearInterval(reconnectInterval);reconnectInterval=null;consecutiveFailures=0;firstFailure=0;offlineSince=0}
-function selectAlbum(album){if(selectedAlbum&&selectedAlbum.id===album.id&&player.querySelector("iframe")){notify("Este disco ya está seleccionado");return}selectedAlbum=album;safeWrite("surco_last_album",album.id);updateSelection();const frame=document.createElement("iframe");frame.title="Reproductor Bandcamp: "+album.name;frame.allow="autoplay";frame.setAttribute("loading","eager");frame.src=`https://bandcamp.com/EmbeddedPlayer/album=${encodeURIComponent(album.id)}/size=small/bgcol=1c1a16/linkcol=c98a3e/transparent=true/autoplay=true/`;player.replaceChildren(frame);notify("Álbum seleccionado. Si no comienza, presioná Play dentro del reproductor.",5000);keepScreenOn();startReconnectWatch()}
-function moveFocus(button,index,key){const cols=matchMedia("(max-width:560px)").matches?2:matchMedia("(max-width:900px)").matches?3:5;let next=index;if(key==="ArrowRight")next=index+1;else if(key==="ArrowLeft")next=index-1;else if(key==="ArrowDown")next=index+cols;else if(key==="ArrowUp")next=index-cols;if(next>=0&&next<albumButtons().length){button.preventDefault();albumButtons()[next].focus()}}
-library.addEventListener("keydown",e=>{if(!["ArrowRight","ArrowLeft","ArrowUp","ArrowDown"].includes(e.key))return;const buttons=albumButtons(),index=buttons.indexOf(document.activeElement);if(index<0)return;moveFocus(e,index,e.key)});
-$("nightButton").addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();focusLibrary(false)}else if(e.key==="ArrowRight"){e.preventDefault();$("sleepButton").focus()}});
-$("sleepButton").addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();focusLibrary(false)}else if(e.key==="ArrowLeft"){e.preventDefault();$("nightButton").focus()}else if(e.key==="ArrowRight"&&!$("lyricsButton").hidden){e.preventDefault();$("lyricsButton").focus()}});
-$("lyricsButton").addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();focusLibrary(false)}else if(e.key==="ArrowLeft"){e.preventDefault();$("sleepButton").focus()}});
-function setNight(value){night=value;document.body.classList.toggle("night",night);$("nightButton").setAttribute("aria-pressed",String(night));$("restoreNight").hidden=!night;if(night){nightStartTime=Date.now();try{if(document.activeElement)document.activeElement.blur();window.focus()}catch(_){}}else focusLibrary(true)}
-$("nightButton").addEventListener("click",()=>setNight(!night));
-$("restoreNight").addEventListener("click",()=>setNight(false));
-function updateSleepLabel(){if(!sleepDeadline){$("sleepButton").textContent="Dormir: apagado";return}const remaining=Math.max(1,Math.ceil((sleepDeadline-Date.now())/60000));$("sleepButton").textContent=`Dormir: ${remaining} min`}
-function stopPlayer(){selectedAlbum=null;updateSelection();stopReconnectWatch();stopKeepScreenOn();const frame=player.querySelector("iframe");if(frame){frame.src="about:blank"}}
-function checkSleep(){if(sleepDeadline&&Date.now()>=sleepDeadline){clearInterval(sleepInterval);sleepInterval=null;sleepDeadline=0;sleepMinutes=0;updateSleepLabel();stopPlayer()}else if(sleepDeadline)updateSleepLabel()}
-$("sleepButton").addEventListener("click",()=>{sleepMinutes=(sleepMinutes+1)%sleepOptions.length;clearInterval(sleepInterval);sleepInterval=null;sleepDeadline=0;const minutes=sleepOptions[sleepMinutes];if(minutes){sleepDeadline=Date.now()+minutes*60000;sleepInterval=setInterval(checkSleep,5000)}updateSleepLabel()});
-function renderTrack(){const track=lyricsData?.temas?.[trackIndex];if(!track)return;$("lyricsAlbum").textContent=(lyricsData.album||selectedAlbum.name)+(lyricsData.anio?" · "+lyricsData.anio:"");$("lyricsTitle").textContent=(track.numero?track.numero+". ":"")+(track.titulo||"Tema sin título");const hasLyrics=typeof track.letra==="string"&&track.letra.trim().length>0;$("lyricsBody").textContent=hasLyrics?track.letra:"Letra no disponible para este tema.";$("lyricsBody").classList.toggle("empty",!hasLyrics);$("lyricsBody").style.setProperty("--lyrics-size",lyricsSize+"rem");$("lyricsBody").scrollTop=0;$("prevTrack").disabled=trackIndex===0;$("nextTrack").disabled=trackIndex>=lyricsData.temas.length-1}
-async function openLyrics(){if(!selectedAlbum||modalOpen)return;const album=selectedAlbum,token=++fetchToken;focusBeforeModal=document.activeElement;if(fetchController)fetchController.abort();fetchController=typeof AbortController==="function"?new AbortController():null;const controller=fetchController;try{const response=await fetch("letras/"+encodeURIComponent(album.id)+".json",{cache:"no-cache",signal:controller?.signal});if(!response.ok)throw new Error("HTTP "+response.status);const data=await response.json();if(token!==fetchToken||!selectedAlbum||selectedAlbum.id!==album.id)return;if(!data||!Array.isArray(data.temas)||!data.temas.length){notify("Todavía no hay temas cargados para este álbum.");return}if(data.temas.some(t=>!t||typeof t!="object")){notify("El archivo de letras tiene un formato inválido.");return}lyricsData=data;trackIndex=0;lyricsSize=1.55;modalOpen=true;document.body.classList.add("modal-open");$("lyricsModal").hidden=false;renderTrack();requestAnimationFrame(()=>$("closeLyrics").focus())}catch(error){if(error.name!="AbortError"&&token===fetchToken)notify("No se pudieron cargar las letras. Revisá la carpeta letras/ y la conexión.",4500)}finally{if(fetchController===controller)fetchController=null}}
-function closeLyrics(){if(!modalOpen)return;modalOpen=false;document.body.classList.remove("modal-open");fetchToken++;if(fetchController){fetchController.abort();fetchController=null}$("lyricsModal").hidden=true;lyricsData=null;const target=focusBeforeModal;focusBeforeModal=null;if(target&&target.isConnected&&!target.disabled&&!target.hidden){target.focus();if(document.activeElement===target)return}focusLibrary(true)}
-function changeTrack(delta){if(!lyricsData)return;const next=trackIndex+delta;if(next<0||next>=lyricsData.temas.length)return;trackIndex=next;renderTrack()}
-function resizeLyrics(delta){lyricsSize=Math.max(1,Math.min(2.8,lyricsSize+delta));$("lyricsBody").style.setProperty("--lyrics-size",lyricsSize+"rem")}
-$("lyricsButton").addEventListener("click",openLyrics);$("closeLyrics").addEventListener("click",closeLyrics);
-$("prevTrack").addEventListener("click",()=>changeTrack(-1));$("nextTrack").addEventListener("click",()=>changeTrack(1));
-$("smallerText").addEventListener("click",()=>resizeLyrics(-.15));$("largerText").addEventListener("click",()=>resizeLyrics(.15));
-function scrollLyrics(direction){$("lyricsBody").scrollTop+=direction*Math.max(90,Math.floor($("lyricsBody").clientHeight*.48))}
-document.addEventListener("keydown",e=>{if(!modalOpen)return;const key=e.key,focused=document.activeElement,buttons=[...$("lyricsModal").querySelectorAll("button:not(:disabled)"]);if(["Escape","BrowserBack","Back","GoBack"].includes(key)){e.preventDefault();e.stopPropagation();closeLyrics();return}if(key==="PageUp"||key==="PageDown"){e.preventDefault();resizeLyrics(key==="PageUp"?.15:-.15);return}if(buttons.includes(focused)){const i=buttons.indexOf(focused);if(key==="ArrowRight"||key==="ArrowLeft"){e.preventDefault();const n=i+(key==="ArrowRight"?1:-1);if(buttons[n])buttons[n].focus()}else if(key==="ArrowDown"){e.preventDefault();$("lyricsBody").focus()}return}if(focused===$("lyricsBody")){if(key==="ArrowLeft"||key==="ArrowRight"){e.preventDefault();changeTrack(key==="ArrowLeft"?-1:1)}else if(key==="ArrowUp"){e.preventDefault();if($("lyricsBody").scrollTop<=0)buttons[buttons.length-1]?.focus();else scrollLyrics(-1)}else if(key==="ArrowDown"){e.preventDefault();scrollLyrics(1)}}} ,true);
-document.addEventListener("keydown",e=>{if(!night||e.repeat)return;if(modalOpen)return;if(Date.now()-nightStartTime<1200)return;if(["Shift","Control","Alt","Meta","CapsLock"].includes(e.key))return;if(e.target&&e.target.id==="restoreNight"&&(e.key==="Enter"||e.key==" "))return;e.preventDefault();e.stopPropagation();setNight(false)},true);
-window.addEventListener("online",()=>notify("Conexión de red disponible."));
-window.addEventListener("offline",()=>notify("El dispositivo informa que no hay conexión. Revisá la red."));
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){checkSleep();if(selectedAlbum)keepScreenOn();if(ghostVideo)ghostVideo.play().catch(()=>{})}else if(ghostVideo){ghostVideo.pause()}});
-window.addEventListener("pageshow",()=>{checkSleep();if(selectedAlbum)keepScreenOn()});
-window.addEventListener("pagehide",()=>{stopKeepScreenOn();stopReconnectWatch()});
-renderLibrary();
-const remembered=safeRead("surco_last_album");
-if(remembered&&!ALBUMS.some(a=>a.id===remembered))safeWrite("surco_last_album","");
-focusLibrary(false);
+
+const AVISO_CURSOR='Si la música no arranca sola, activá el modo cursor en TV Bro y dale Play';
+const URL_ARTE='https://f4.bcbits.com/img/';
+
+function leerGuardado(clave){
+  try{return localStorage.getItem(clave)}catch(error){return null}
+}
+function guardar(clave,valor){
+  try{localStorage.setItem(clave,valor)}catch(error){}
+}
+
+let ultimoId=leerGuardado('surco_ultimo_id');
+if(ultimoId&&!discos.some(d=>d.id===ultimoId))ultimoId=null;
+
+let pistaActiva=null;
+let huboCorte=false;
+let ultimoFoco=null;
+let temporizadorAviso=null;
+let wakeLock=null;
+let videoFantasma=null;
+let fantasmaIntervalo=null;
+let modoNocheActivo=false;
+let inicioNoche=0;
+let indiceDormir=0;
+let finDormir=0;
+let intervaloDormir=null;
+let inicioCorte=0;
+let fallosRed=0;
+let primerFallo=0;
+let vigilante=null;
+let recargaPendiente=null;
+
+const biblioteca=document.getElementById('biblioteca');
+const reproductor=document.getElementById('reproductor');
+const btnLetras=document.getElementById('btnLetras');
+const btnNoche=document.getElementById('btnNoche');
+const btnDormir=document.getElementById('btnDormir');
+let tarjetas=[];
+
+function actualizarMarcaUltimo(){
+  tarjetas.forEach(({card,disco})=>{
+    const cab=card.querySelector('.disco-cabecera');
+    let marca=cab.querySelector('.marca-ultimo');
+    if(disco.id===ultimoId&&!pistaActiva){
+      if(!marca){
+        marca=document.createElement('span');
+        marca.className='marca-ultimo';
+        marca.textContent='◂ ÚLTIMO';
+        cab.appendChild(marca);
+      }
+    }else if(marca){
+      marca.remove();
+    }
+  });
+}
+
+function renderBiblioteca(){
+  biblioteca.innerHTML='';
+  tarjetas=[];
+  discos.forEach(disco=>{
+    const card=document.createElement('article');
+    card.className='disco';
+    const cab=document.createElement('div');
+    cab.className='disco-cabecera';
+    const anio=document.createElement('span');
+    anio.className='anio';
+    anio.textContent=disco.anio;
+    cab.appendChild(anio);
+
+    const portada=document.createElement('div');
+    portada.className='portada';
+    const img=document.createElement('img');
+    img.alt='Portada de '+disco.nombre;
+    img.referrerPolicy='no-referrer';
+    img.decoding='async';
+    img.loading='lazy';
+    const tamanos=['_2','_5'];
+    let intento=0;
+    img.addEventListener('error',()=>{
+      intento++;
+      if(intento<tamanos.length)img.src=URL_ARTE+disco.arte+tamanos[intento]+'.jpg';
+      else img.remove();
+    });
+    img.src=URL_ARTE+disco.arte+tamanos[0]+'.jpg';
+    portada.appendChild(img);
+
+    const nombre=document.createElement('div');
+    nombre.className='disco-nombre';
+    nombre.textContent=disco.nombre;
+
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='btn-play';
+    btn.textContent='▶ Reproducir';
+    btn.setAttribute('aria-label','Reproducir álbum '+disco.nombre);
+    btn.addEventListener('click',()=>ejecutarDisco(disco));
+    btn.addEventListener('focus',()=>{ultimoFoco=btn});
+
+    card.append(cab,portada,nombre,btn);
+    biblioteca.appendChild(card);
+    tarjetas.push({card,btn,disco});
+  });
+  actualizarMarcaUltimo();
+  navegacionBiblioteca();
+}
+
+function focoBiblioteca(preferirSonando){
+  const sonando=pistaActiva&&tarjetas.find(t=>t.disco.id===pistaActiva.id);
+  const guardado=tarjetas.find(t=>t.disco.id===ultimoId);
+  const focoAnterior=ultimoFoco&&ultimoFoco.isConnected?ultimoFoco:null;
+  const destino=(preferirSonando&&sonando&&sonando.btn)||
+    focoAnterior||(guardado&&guardado.btn)||(tarjetas[0]&&tarjetas[0].btn);
+  if(destino)destino.focus();
+}
+
+function vecinoVertical(i,tecla){
+  const r=tarjetas[i].card.getBoundingClientRect();
+  const cx=r.left+r.width/2;
+  let mejor=-1,mejorDy=Infinity,mejorDx=Infinity;
+  tarjetas.forEach((t,j)=>{
+    if(j===i)return;
+    const q=t.card.getBoundingClientRect();
+    const dy=tecla==='ArrowDown'?q.top-r.top:r.top-q.top;
+    if(dy<r.height/2)return;
+    const dx=Math.abs(q.left+q.width/2-cx);
+    if(dy<mejorDy-2||(Math.abs(dy-mejorDy)<=2&&dx<mejorDx)){
+      mejor=j;mejorDy=dy;mejorDx=dx;
+    }
+  });
+  return mejor;
+}
+
+function navegacionBiblioteca(){
+  tarjetas.forEach((t,i)=>{
+    t.btn.addEventListener('keydown',e=>{
+      let destino=null;
+      if(e.key==='ArrowRight'){
+        if(i<tarjetas.length-1)destino=i+1;
+      }else if(e.key==='ArrowLeft'){
+        if(i>0)destino=i-1;
+      }else if(e.key==='ArrowDown'){
+        const v=vecinoVertical(i,'ArrowDown');
+        if(v>=0)destino=v;
+      }else if(e.key==='ArrowUp'){
+        const v=vecinoVertical(i,'ArrowUp');
+        if(v>=0)destino=v;
+        else{
+          e.preventDefault();
+          btnNoche.focus();
+          return;
+        }
+      }else return;
+
+      if(destino!==null){
+        e.preventDefault();
+        tarjetas[destino].btn.focus();
+      }
+    });
+  });
+}
+
+btnLetras.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();focoBiblioteca(false)}
+  else if(e.key==='ArrowRight'){e.preventDefault();btnNoche.focus()}
+});
+btnNoche.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();focoBiblioteca(false)}
+  else if(e.key==='ArrowRight'){e.preventDefault();btnDormir.focus()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();btnLetras.focus()}
+});
+btnDormir.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();focoBiblioteca(false)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();btnNoche.focus()}
+});
+
+function marcarSonando(id){
+  tarjetas.forEach(t=>{
+    const activo=id!==null&&t.disco.id===id;
+    t.card.classList.toggle('reproduciendo',activo);
+    t.btn.textContent=activo?'♪ Sonando':'▶ Reproducir';
+    t.btn.setAttribute('aria-label',(activo?'Álbum sonando: ':'Reproducir álbum ')+t.disco.nombre);
+  });
+  actualizarMarcaUltimo();
+}
+
+function setEstadoRed(texto){
+  const el=document.getElementById('estadoRed');
+  if(el)el.textContent=texto;
+}
+function avisar(texto,ms){
+  setEstadoRed(texto);
+  clearTimeout(temporizadorAviso);
+  temporizadorAviso=setTimeout(()=>{
+    const el=document.getElementById('estadoRed');
+    if(el&&el.textContent===texto)setEstadoRed('');
+  },ms);
+}
+
+function ejecutarDisco(disco){
+  mantenerPantallaEncendida();
+  if(pistaActiva&&pistaActiva.id===disco.id&&reproductor.querySelector('iframe')){
+    avisar('Este disco ya está seleccionado',3000);
+    return;
+  }
+
+  pistaActiva=disco;
+  huboCorte=false;
+  fallosRed=0;
+  primerFallo=0;
+  ultimoId=disco.id;
+  guardar('surco_ultimo_id',disco.id);
+  marcarSonando(disco.id);
+
+  const iframe=document.createElement('iframe');
+  iframe.title='Reproductor de Bandcamp: '+disco.nombre;
+  iframe.tabIndex=0;
+  iframe.setAttribute('allow','autoplay');
+  iframe.setAttribute('loading','eager');
+  iframe.src='https://bandcamp.com/EmbeddedPlayer/album='+encodeURIComponent(disco.id)+'/size=small/bgcol=1c1a16/linkcol=d9954a/transparent=true/autoplay=true/';
+  reproductor.textContent='';
+  reproductor.appendChild(iframe);
+
+  avisar(AVISO_CURSOR,8000);
+  iniciarVigilante();
+}
+
+function recargarReproductor(){
+  if(!pistaActiva)return;
+  const iframe=reproductor.querySelector('iframe');
+  if(!iframe)return;
+  const src=iframe.src;
+  iframe.src='about:blank';
+  clearTimeout(recargaPendiente);
+  recargaPendiente=setTimeout(()=>{
+    if(!pistaActiva||!iframe.isConnected)return;
+    iframe.src=src;
+  },250);
+}
+
+// ---------- ANTI-SALVAPANTALLAS ----------
+async function pedirWakeLock(){
+  if(wakeLock&&!wakeLock.released)return true;
+  if(!('wakeLock'in navigator))return false;
+  try{
+    const nuevoLock=await navigator.wakeLock.request('screen');
+    wakeLock=nuevoLock;
+    nuevoLock.addEventListener('release',()=>{
+      if(wakeLock===nuevoLock)wakeLock=null;
+      if(pistaActiva&&document.visibilityState==='visible'&&!wakeLock&&!videoFantasma){
+        iniciarVideoFantasma();
+      }
+    },{once:true});
+    return true;
+  }catch(error){
+    return false;
+  }
+}
+
+function iniciarVideoFantasma(){
+  if(videoFantasma){
+    videoFantasma.play().catch(()=>{});
+    return;
+  }
+  try{
+    const canvas=document.createElement('canvas');
+    canvas.width=16;
+    canvas.height=16;
+    const ctx=canvas.getContext('2d');
+    if(!ctx||typeof canvas.captureStream!=='function')return;
+    let tono=0;
+    const dibujar=()=>{
+      tono=1-tono;
+      ctx.fillStyle=tono?'#010101':'#000000';
+      ctx.fillRect(0,0,16,16);
+    };
+    dibujar();
+    fantasmaIntervalo=setInterval(dibujar,1000);
+
+    const video=document.createElement('video');
+    video.srcObject=canvas.captureStream(1);
+    video.muted=true;
+    video.loop=true;
+    video.setAttribute('playsinline','');
+    video.setAttribute('aria-hidden','true');
+    video.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;';
+    document.body.appendChild(video);
+    videoFantasma=video;
+    video.play().catch(()=>{
+      detenerVideoFantasma();
+    });
+  }catch(error){
+    detenerVideoFantasma();
+  }
+}
+
+function detenerVideoFantasma(){
+  clearInterval(fantasmaIntervalo);
+  fantasmaIntervalo=null;
+  if(videoFantasma){
+    try{
+      videoFantasma.pause();
+      if(videoFantasma.srcObject){
+        videoFantasma.srcObject.getTracks().forEach(track=>track.stop());
+      }
+      videoFantasma.srcObject=null;
+      videoFantasma.remove();
+    }catch(error){}
+    videoFantasma=null;
+  }
+}
+
+function detenerPantallaEncendida(){
+  if(wakeLock){
+    const lock= wakeLock;
+    wakeLock=null;
+    try{lock.release()}catch(error){}
+  }
+  detenerVideoFantasma();
+}
+
+function mantenerPantallaEncendida(){
+  // Las dos técnicas a la vez: algunas TV aceptan el Wake Lock pero igual muestran el salvapantallas,
+  // y el video fantasma (que el sistema toma como "video en reproducción") cubre ese caso.
+  pedirWakeLock();
+  iniciarVideoFantasma();
+}
+
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){
+    if(pistaActiva)mantenerPantallaEncendida();
+    if(videoFantasma)videoFantasma.play().catch(()=>{});
+    comprobarTemporizadorDormir();
+  }else if(videoFantasma){
+    videoFantasma.pause();
+  }
+});
+window.addEventListener('pageshow',comprobarTemporizadorDormir);
+
+// ---------- MODO NOCHE ----------
+const ICONO_SOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">'+
+  '<circle cx="12" cy="12" r="4.2"/>'+
+  '<path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/>'+
+  '</svg>';
+
+// El sol se coloca justo encima del botón "Modo noche" (que queda oculto debajo),
+// así se entiende que es el mismo lugar para apagar y para volver.
+function posicionarSol(){
+  const sol=document.getElementById('btnRestaurarNoche');
+  if(!sol)return;
+  const r=btnNoche.getBoundingClientRect();
+  const cx=r.left+r.width/2;
+  const cy=r.top+r.height/2;
+  const margen=4;
+  // tamaño normal (el del CSS), pero sin pasarse del borde de la pantalla para poder quedar CENTRADO sobre el botón
+  sol.style.width='';
+  sol.style.height='';
+  const base=sol.offsetWidth||76;
+  const maximo=Math.min(2*(cy-margen),2*(window.innerHeight-cy-margen),2*(cx-margen),2*(window.innerWidth-cx-margen));
+  const d=Math.max(24,Math.min(base,maximo));
+  sol.style.width=d+'px';
+  sol.style.height=d+'px';
+  sol.style.right='auto';
+  sol.style.left=(cx-d/2)+'px';
+  sol.style.top=(cy-d/2)+'px';
+}
+
+function alternarModoNoche(){
+  if(pistaActiva)mantenerPantallaEncendida();
+  modoNocheActivo=!modoNocheActivo;
+  document.body.classList.toggle('noche',modoNocheActivo);
+  btnNoche.setAttribute('aria-pressed',String(modoNocheActivo));
+
+  if(modoNocheActivo){
+    inicioNoche=Date.now();
+    try{
+      if(document.activeElement)document.activeElement.blur();
+      window.focus();
+    }catch(error){}
+    if(!document.getElementById('btnRestaurarNoche')){
+      const btnV=document.createElement('button');
+      btnV.id='btnRestaurarNoche';
+      btnV.type='button';
+      btnV.setAttribute('aria-label','Salir del modo noche');
+      btnV.title='Salir del modo noche';
+      btnV.innerHTML=ICONO_SOL;
+      btnV.addEventListener('click',alternarModoNoche);
+      document.body.appendChild(btnV);
+      posicionarSol();
+    }
+  }else{
+    const btnV=document.getElementById('btnRestaurarNoche');
+    if(btnV)btnV.remove();
+    focoBiblioteca(true);
+  }
+}
+btnNoche.addEventListener('click',alternarModoNoche);
+window.addEventListener('resize',posicionarSol);
+
+// Salir del modo noche con cualquier tecla útil del control remoto.
+document.addEventListener('keydown',e=>{
+  if(!modoNocheActivo||e.repeat)return;
+  if(Date.now()-inicioNoche<1200)return;
+  if(['Shift','Control','Alt','Meta','CapsLock'].includes(e.key))return;
+  e.preventDefault();
+  e.stopPropagation();
+  alternarModoNoche();
+},true);
+
+// ---------- TEMPORIZADOR PARA DORMIR ----------
+const opcionesDormir=[0,30,60,90];
+
+function actualizarEtiquetaDormir(){
+  if(!finDormir){
+    btnDormir.textContent='Dormir: apagado';
+    btnDormir.setAttribute('aria-label','Temporizador para dormir apagado');
+    return;
+  }
+  const restan=Math.max(1,Math.ceil((finDormir-Date.now())/60000));
+  btnDormir.textContent='Dormir: '+restan+' min';
+  btnDormir.setAttribute('aria-label','Detener música en '+restan+' minutos');
+}
+
+function cancelarDormir(){
+  clearInterval(intervaloDormir);
+  intervaloDormir=null;
+  finDormir=0;
+}
+
+function comprobarTemporizadorDormir(){
+  if(finDormir&&Date.now()>=finDormir){
+    cancelarDormir();
+    indiceDormir=0;
+    actualizarEtiquetaDormir();
+    detenerMusica();
+  }else if(finDormir){
+    actualizarEtiquetaDormir();
+  }
+}
+
+function detenerMusica(){
+  pistaActiva=null;
+  huboCorte=false;
+  detenerVigilante();
+  clearTimeout(recargaPendiente);
+  marcarSonando(null);
+
+  const iframe=reproductor.querySelector('iframe');
+  if(iframe){
+    iframe.src='about:blank';
+    setTimeout(()=>{
+      if(pistaActiva)return;
+      if(iframe.isConnected){
+        reproductor.innerHTML='<span class="aviso-player">Temporizador cumplido. Buenas noches.</span>';
+      }
+    },180);
+  }else{
+    reproductor.innerHTML='<span class="aviso-player">Temporizador cumplido. Buenas noches.</span>';
+  }
+  detenerPantallaEncendida();
+}
+
+btnDormir.addEventListener('click',()=>{
+  indiceDormir=(indiceDormir+1)%opcionesDormir.length;
+  cancelarDormir();
+  const minutos=opcionesDormir[indiceDormir];
+  if(minutos>0){
+    finDormir=Date.now()+minutos*60000;
+    intervaloDormir=setInterval(comprobarTemporizadorDormir,5000);
+  }
+  actualizarEtiquetaDormir();
+});
+
+// ---------- RECONEXIÓN AUTOMÁTICA ----------
+const UMBRAL_RECARGA=30000;
+
+function marcarCorte(desde){
+  if(huboCorte||!pistaActiva)return;
+  huboCorte=true;
+  inicioCorte=desde||Date.now();
+  setEstadoRed('Sin conexión… esperando que vuelva internet');
+}
+
+function recuperarConexion(){
+  if(!huboCorte||!pistaActiva)return;
+  huboCorte=false;
+  const duracion=Date.now()-inicioCorte;
+  if(duracion<UMBRAL_RECARGA){
+    setEstadoRed('');
+    return;
+  }
+
+  const discoActual=pistaActiva;
+  setEstadoRed('Conexión recuperada, retomando el disco…');
+  setTimeout(()=>{
+    if(pistaActiva!==discoActual)return;
+    recargarReproductor();
+    setTimeout(()=>{
+      if(pistaActiva===discoActual)setEstadoRed('');
+    },4500);
+  },1200);
+}
+
+function hayConexion(){
+  return new Promise(resolve=>{
+    if(typeof fetch!=='function'){
+      resolve(navigator.onLine!==false);
+      return;
+    }
+    let listo=false;
+    const fin=valor=>{
+      if(!listo){
+        listo=true;
+        resolve(valor);
+      }
+    };
+    const timeout=setTimeout(()=>fin(false),7000);
+    fetch('https://bandcamp.com/favicon.ico?_='+Date.now(),{
+      mode:'no-cors',cache:'no-store'
+    }).then(()=>{
+      clearTimeout(timeout);
+      fin(true);
+    }).catch(()=>{
+      clearTimeout(timeout);
+      fin(false);
+    });
+  });
+}
+
+function revisarRed(){
+  if(!pistaActiva)return;
+  hayConexion().then(ok=>{
+    if(!pistaActiva)return;
+    if(ok){
+      fallosRed=0;
+      primerFallo=0;
+      recuperarConexion();
+    }else{
+      if(!fallosRed)primerFallo=Date.now();
+      fallosRed++;
+      if(fallosRed>=2)marcarCorte(primerFallo);
+    }
+  });
+}
+
+function iniciarVigilante(){
+  if(!vigilante)vigilante=setInterval(revisarRed,15000);
+}
+function detenerVigilante(){
+  clearInterval(vigilante);
+  vigilante=null;
+  fallosRed=0;
+  primerFallo=0;
+}
+
+window.addEventListener('offline',()=>marcarCorte());
+window.addEventListener('online',recuperarConexion);
+
+// ---------- LETRAS ----------
+const letras=document.getElementById('letras');
+const letrasCuerpo=document.getElementById('letrasCuerpo');
+const letrasTexto=document.getElementById('letrasTexto');
+const botonesLetras=['letrasAnt','letrasSig','letrasMenos','letrasMas','letrasCerrar'].map(id=>document.getElementById(id));
+const TAM_MIN=1.1,TAM_MAX=3,TAM_PASO=.2,TAM_INICIAL=1.7;
+let letrasAbiertas=false;
+let letrasDisco=null;
+let letrasTemas=[];
+let letrasIndice=0;
+let letrasToken=0;
+let letrasCtrl=null;
+let letrasAnterior=null;
+let tamLetra=parseFloat(leerGuardado('surco_tam_letra'))||TAM_INICIAL;
+if(!(tamLetra>=TAM_MIN&&tamLetra<=TAM_MAX))tamLetra=TAM_INICIAL;
+
+function aplicarTamLetra(){
+  letras.style.setProperty('--letras-tam',tamLetra.toFixed(2)+'rem');
+  document.getElementById('letrasMenos').disabled=tamLetra<=TAM_MIN+.01;
+  document.getElementById('letrasMas').disabled=tamLetra>=TAM_MAX-.01;
+}
+function cambiarTamLetra(delta){
+  const nuevo=Math.round((tamLetra+delta)*100)/100;
+  if(nuevo<TAM_MIN||nuevo>TAM_MAX)return;
+  tamLetra=nuevo;
+  guardar('surco_tam_letra',String(tamLetra));
+  aplicarTamLetra();
+  if(document.activeElement&&document.activeElement.disabled)letrasCuerpo.focus();
+}
+
+function discoParaLetras(){
+  if(pistaActiva)return pistaActiva;
+  if(ultimoFoco){
+    const t=tarjetas.find(x=>x.btn===ultimoFoco);
+    if(t)return t.disco;
+  }
+  return discos.find(d=>d.id===ultimoId)||discos[0];
+}
+
+function pintarTema(){
+  const total=letrasTemas.length;
+  document.getElementById('letrasDisco').textContent=letrasDisco.nombre+' · '+letrasDisco.anio;
+  document.getElementById('letrasAnt').disabled=letrasIndice<=0;
+  document.getElementById('letrasSig').disabled=letrasIndice>=total-1;
+  if(!total){
+    document.getElementById('letrasTema').textContent=letrasDisco.nombre;
+    document.getElementById('letrasContador').textContent='';
+    letrasTexto.className='letras-texto vacio';
+    letrasTexto.textContent='Las letras de este disco todavía no están cargadas.';
+    return;
+  }
+  const tema=letrasTemas[letrasIndice];
+  document.getElementById('letrasTema').textContent=tema.titulo;
+  document.getElementById('letrasContador').textContent='Tema '+(letrasIndice+1)+' de '+total;
+  const texto=(typeof tema.letra==='string'?tema.letra:'').replace(/\r\n?/g,'\n').trim();
+  if(texto){
+    letrasTexto.className='letras-texto';
+    letrasTexto.textContent=texto;
+  }else{
+    letrasTexto.className='letras-texto vacio';
+    letrasTexto.textContent='Letra no disponible para este tema.';
+  }
+  letrasCuerpo.scrollTop=0;
+}
+
+function irATema(i){
+  if(i<0||i>=letrasTemas.length)return;
+  letrasIndice=i;
+  pintarTema();
+}
+
+function abrirLetras(){
+  if(letrasAbiertas)return;
+  letrasDisco=discoParaLetras();
+  letrasAnterior=document.activeElement;
+  letrasAbiertas=true;
+  letras.hidden=false;
+  aplicarTamLetra();
+  letrasTemas=[];
+  letrasIndice=0;
+  document.getElementById('letrasDisco').textContent=letrasDisco.nombre+' · '+letrasDisco.anio;
+  document.getElementById('letrasTema').textContent='Cargando…';
+  document.getElementById('letrasContador').textContent='';
+  letrasTexto.className='letras-texto vacio';
+  letrasTexto.textContent='';
+  botonesLetras[0].disabled=true;
+  botonesLetras[1].disabled=true;
+  letrasCuerpo.focus();
+
+  const mio=++letrasToken;
+  if(letrasCtrl){try{letrasCtrl.abort()}catch(e){}}
+  letrasCtrl=(typeof AbortController==='function')?new AbortController():null;
+  const opciones={cache:'no-cache'};
+  if(letrasCtrl)opciones.signal=letrasCtrl.signal;
+  fetch('letras/'+encodeURIComponent(letrasDisco.id)+'.json',opciones)
+    .then(r=>{if(!r.ok)throw new Error('http '+r.status);return r.json()})
+    .then(datos=>{
+      if(mio!==letrasToken||!letrasAbiertas)return;
+      const temas=datos&&Array.isArray(datos.temas)?datos.temas:[];
+      letrasTemas=temas.filter(t=>t&&typeof t.titulo==='string');
+      letrasIndice=0;
+      pintarTema();
+    })
+    .catch(()=>{
+      if(mio!==letrasToken||!letrasAbiertas)return;
+      letrasTemas=[];
+      pintarTema();
+      letrasTexto.textContent='No se pudieron cargar las letras. Revisá la conexión e intentá de nuevo.';
+    });
+  try{history.pushState({surcoLetras:1},'')}catch(e){}
+}
+
+function cerrarLetras(desdeHistorial){
+  if(!letrasAbiertas)return;
+  letrasAbiertas=false;
+  letrasToken++;
+  if(letrasCtrl){try{letrasCtrl.abort()}catch(e){}letrasCtrl=null}
+  letras.hidden=true;
+  if(!desdeHistorial){
+    try{if(history.state&&history.state.surcoLetras)history.back()}catch(e){}
+  }
+  const destino=letrasAnterior&&letrasAnterior.isConnected?letrasAnterior:btnLetras;
+  destino.focus();
+}
+window.addEventListener('popstate',()=>{if(letrasAbiertas)cerrarLetras(true)});
+
+btnLetras.addEventListener('click',abrirLetras);
+document.getElementById('letrasCerrar').addEventListener('click',()=>cerrarLetras());
+document.getElementById('letrasAnt').addEventListener('click',()=>irATema(letrasIndice-1));
+document.getElementById('letrasSig').addEventListener('click',()=>irATema(letrasIndice+1));
+document.getElementById('letrasMenos').addEventListener('click',()=>cambiarTamLetra(-TAM_PASO));
+document.getElementById('letrasMas').addEventListener('click',()=>cambiarTamLetra(TAM_PASO));
+
+function desplazarLetra(dir){
+  letrasCuerpo.scrollTop+=dir*Math.max(80,letrasCuerpo.clientHeight*0.48);
+}
+function botonLetrasVecino(actual,dir){
+  const lista=botonesLetras.filter(b=>!b.disabled);
+  const i=lista.indexOf(actual);
+  return lista[i+dir]||null;
+}
+
+document.addEventListener('keydown',e=>{
+  if(!letrasAbiertas||modoNocheActivo)return;
+  const k=e.key;
+  const activo=document.activeElement;
+  const enBotones=botonesLetras.includes(activo);
+
+  if(k==='Escape'||k==='BrowserBack'||k==='GoBack'||k==='Backspace'){
+    e.preventDefault();e.stopPropagation();cerrarLetras();return;
+  }
+  if(k==='PageUp'){e.preventDefault();e.stopPropagation();cambiarTamLetra(TAM_PASO);return}
+  if(k==='PageDown'){e.preventDefault();e.stopPropagation();cambiarTamLetra(-TAM_PASO);return}
+
+  if(enBotones){
+    if(k==='ArrowRight'||k==='ArrowLeft'){
+      const v=botonLetrasVecino(activo,k==='ArrowRight'?1:-1);
+      e.preventDefault();e.stopPropagation();
+      if(v)v.focus();
+    }else if(k==='ArrowDown'){
+      e.preventDefault();e.stopPropagation();letrasCuerpo.focus();
+    }else if(k==='ArrowUp'){
+      e.preventDefault();e.stopPropagation();
+    }
+    return;
+  }
+  if(activo===letrasCuerpo||!activo||activo===document.body){
+    if(k==='ArrowDown'){e.preventDefault();e.stopPropagation();desplazarLetra(1)}
+    else if(k==='ArrowUp'){
+      e.preventDefault();e.stopPropagation();
+      if(letrasCuerpo.scrollTop<=0){
+        const b=botonesLetras.find(x=>!x.disabled)||botonesLetras[4];
+        b.focus();
+      }else desplazarLetra(-1);
+    }
+    else if(k==='ArrowRight'){e.preventDefault();e.stopPropagation();irATema(letrasIndice+1)}
+    else if(k==='ArrowLeft'){e.preventDefault();e.stopPropagation();irATema(letrasIndice-1)}
+  }
+},true);
+
+renderBiblioteca();
+focoBiblioteca(false);
 </script>
+
 </body>
 </html>

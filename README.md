@@ -1,21 +1,29 @@
-# Surco — Mastifal
+# Surco
+
+Reproductor liviano para escuchar los discos de **Mastifal** desde Bandcamp, sin anuncios,
+pensado para una Android TV modesta (navegador TV Bro) y control remoto con cruceta.
 
 ## Contenido
-- `index.html`: interfaz, reproductor Bandcamp, visor de letras, modo noche, temporizador para dormir, wake lock y reconexión automática.
-- `letras/`: nueve archivos JSON (uno por álbum) con el catálogo de temas y las letras cuando están disponibles públicamente.
+- `index.html`: toda la aplicación (un solo archivo).
+- `letras/`: un JSON por disco (nombre = id de Bandcamp) con los temas y sus letras.
+
 ## Instalación
-Subí el proyecto completo (`index.html` + carpeta `letras/`) a GitHub Pages o cualquier hosting estático. Abrí `index.html` desde el navegador de la TV.
+Publicar el repositorio con GitHub Pages (rama `main`, carpeta raíz).
+
 ## Funciones
-- Biblioteca de 9 discos de Mastifal con portadas.
-- Reproductor oficial de Bandcamp embebido (con `autoplay=true`).
-- Visor de letras a pantalla completa con navegación por control remoto.
-- Modo noche: pantalla negra, salir con cualquier tecla del control.
-- Temporizador para dormir: 0, 30, 60 y 90 minutos.
-- Wake Lock + video fantasma para evitar que la TV entre en reposo.
-- Reconexión automática: si se corta Internet más de 30 segundos, recarga el disco cuando vuelve la red.
-- Marca `noindex,nofollow` para que Google no indexe el sitio.
+- Biblioteca de 9 discos con portada y año, sin scroll en pantallas de 960×540 a 1920×1080.
+- Reproductor de Bandcamp con autoplay y reconexión automática si internet se corta más de 30 s.
+- Visor de letras a pantalla completa: ◀ ▶ cambia de tema, ▲ ▼ desplaza, A−/A+ (o PageUp/PageDown) cambia el tamaño, Atrás cierra.
+- Modo noche: pantalla negra; se sale con cualquier tecla o con el sol.
+- Temporizador para dormir (30/60/90 min).
+- Anti-salvapantallas: Wake Lock + video fantasma, siempre los dos juntos.
+- `noindex`: no aparece en buscadores.
+
 ## Letras
-Algunos temas no tienen letra publicada en fuentes oficiales. En esos casos el visor muestra «Letra no disponible para este tema». Los campos vacíos se pueden completar manualmente editando el JSON correspondiente en `letras/`.
+Todos los campos `letra` están vacíos; el visor muestra "Letra no disponible para este tema".
+Para agregar una, editá el `.json` del disco y pegá el texto en `letra` (saltos de línea con `\n`).
+Usá solo letras que tengas derecho a publicar.
+
 ## Notas
-- Bandcamp requiere conexión a Internet.
-- No se ha probado en un televisor físico.
+- Requiere internet (Bandcamp).
+- Probado en navegador de escritorio simulado; no se probó en un televisor físico.

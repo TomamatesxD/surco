@@ -1,0 +1,41 @@
+{
+  "album": "Ebola",
+  "anio": 1998,
+  "temas": [
+    {
+      "numero": 1,
+      "titulo": "Fábrica de Monos",
+      "letra": ""
+    },
+    {
+      "numero": 2,
+      "titulo": "Ebola",
+      "letra": ""
+    },
+    {
+      "numero": 3,
+      "titulo": "Devastación",
+      "letra": ""
+    },
+    {
+      "numero": 4,
+      "titulo": "Apodado Hijo del Diablo",
+      "letra": ""
+    },
+    {
+      "numero": 5,
+      "titulo": "Lenta Muerte",
+      "letra": ""
+    },
+    {
+      "numero": 6,
+      "titulo": "Tierratas",
+      "letra": ""
+    },
+    {
+      "numero": 7,
+      "titulo": "Escupiendo Rabia",
+      "letra": ""
+    }
+  ]
+}

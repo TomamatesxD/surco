@@ -1,0 +1,61 @@
+{
+  "album": "Cultura Brutal",
+  "anio": 2015,
+  "temas": [
+    {
+      "numero": 1,
+      "titulo": "Cultura Brutal",
+      "letra": ""
+    },
+    {
+      "numero": 2,
+      "titulo": "El Disparo",
+      "letra": ""
+    },
+    {
+      "numero": 3,
+      "titulo": "Fuego a las Cárceles",
+      "letra": ""
+    },
+    {
+      "numero": 4,
+      "titulo": "Rompe las Cadenas",
+      "letra": ""
+    },
+    {
+      "numero": 5,
+      "titulo": "Engendro",
+      "letra": ""
+    },
+    {
+      "numero": 6,
+      "titulo": "Clavos en los Ojos",
+      "letra": ""
+    },
+    {
+      "numero": 7,
+      "titulo": "Despierta",
+      "letra": ""
+    },
+    {
+      "numero": 8,
+      "titulo": "Cabeza de Trueno",
+      "letra": ""
+    },
+    {
+      "numero": 9,
+      "titulo": "Anestesia",
+      "letra": ""
+    },
+    {
+      "numero": 10,
+      "titulo": "Corazón de Adrenalina",
+      "letra": ""
+    },
+    {
+      "numero": 11,
+      "titulo": "El Camino de los Eternos",
+      "letra": ""
+    }
+  ]
+}

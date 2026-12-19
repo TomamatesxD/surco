@@ -4,10 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
 <meta name="robots" content="noindex,nofollow">
 <title>Surco — Mastifal</title>
 <style>
   :root{
+    color-scheme:dark;
     --negro:#000;
     --carbon:#0d0b08;
     --hueso:#efeadf;
@@ -116,16 +118,21 @@
     width:clamp(76px,12vh,150px);height:clamp(76px,12vh,150px);
     padding:0;margin:0;border-radius:50%;
     -webkit-appearance:none;appearance:none;
-    border:2px solid #100b05;background:#000;color:#241809;
+    border:0;background:#000;color:#241809;
     box-shadow:none;text-shadow:none;filter:none;-webkit-tap-highlight-color:transparent;
     display:flex;align-items:center;justify-content:center;
     z-index:9999;opacity:1;
   }
   #btnRestaurarNoche:hover,#btnRestaurarNoche:focus,#btnRestaurarNoche:focus-visible,#btnRestaurarNoche:active{
-    background:#000!important;color:#3f2b13!important;border-color:#241809!important;
+    background:#000!important;color:#3f2b13!important;border-color:transparent!important;
     outline:none!important;box-shadow:none!important;
   }
-  #btnRestaurarNoche svg{width:56%;height:56%;display:block}
+  #btnRestaurarNoche{--sol:#241809;position:fixed;forced-color-adjust:none}
+  #btnRestaurarNoche:hover,#btnRestaurarNoche:focus,#btnRestaurarNoche:focus-visible,#btnRestaurarNoche:active{--sol:#3f2b13}
+  /* el sol se dibuja con fondos (no con trazos ni texto): así ningún modo oscuro forzado de la TV puede aclararlo */
+  #btnRestaurarNoche .sol-disco{position:absolute;left:38%;top:38%;width:24%;height:24%;border-radius:50%;background:var(--sol)}
+  #btnRestaurarNoche .sol-disco::after{content:"";position:absolute;left:20%;top:20%;width:60%;height:60%;border-radius:50%;background:#000}
+  #btnRestaurarNoche .rayo{position:absolute;left:48.3%;top:45.5%;width:3.4%;height:9%;background:var(--sol);border-radius:2px}
 
   a:focus,input:focus,iframe:focus{outline:3px solid var(--acento);outline-offset:2px}
   ::-webkit-scrollbar{width:8px}
@@ -516,10 +523,7 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pageshow',comprobarTemporizadorDormir);
 
 // ---------- MODO NOCHE ----------
-const ICONO_SOL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">'+
-  '<circle cx="12" cy="12" r="4.2"/>'+
-  '<path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/>'+
-  '</svg>';
+const ICONO_SOL='<span class="sol-disco"></span>'+[0,45,90,135,180,225,270,315].map(a=>'<span class="rayo" style="transform:rotate('+a+'deg) translateY(-311%)"></span>').join('');
 
 // El sol se coloca justo encima del botón "Modo noche" (que queda oculto debajo),
 // así se entiende que es el mismo lugar para apagar y para volver.

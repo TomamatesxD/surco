@@ -167,6 +167,7 @@
   </div>
 
   <div class="controles">
+    <button id="btnAzar" type="button" aria-label="Reproducir un disco al azar">Al azar</button>
     <button id="btnNoche" type="button" aria-pressed="false">Modo noche</button>
     <button id="btnDormir" type="button">Dormir: apagado</button>
   </div>
@@ -224,6 +225,7 @@ let recargaPendiente=null;
 
 const biblioteca=document.getElementById('biblioteca');
 const reproductor=document.getElementById('reproductor');
+const btnAzar=document.getElementById('btnAzar');
 const btnNoche=document.getElementById('btnNoche');
 const btnDormir=document.getElementById('btnDormir');
 let tarjetas=[];
@@ -350,9 +352,18 @@ function navegacionBiblioteca(){
   });
 }
 
+btnAzar.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();focoBiblioteca(false)}
+  else if(e.key==='ArrowRight'){e.preventDefault();btnNoche.focus()}
+});
+btnAzar.addEventListener('click',()=>{
+  const otros=discos.filter(d=>!pistaActiva||d.id!==pistaActiva.id);
+  ejecutarDisco(otros[Math.floor(Math.random()*otros.length)]);
+});
 btnNoche.addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'){e.preventDefault();focoBiblioteca(false)}
   else if(e.key==='ArrowRight'){e.preventDefault();btnDormir.focus()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();btnAzar.focus()}
 });
 btnDormir.addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'){e.preventDefault();focoBiblioteca(false)}

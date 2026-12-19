@@ -169,6 +169,7 @@
   <div class="controles">
     <button id="btnAzar" type="button" aria-label="Reproducir un disco al azar">Al azar</button>
     <button id="btnNoche" type="button" aria-pressed="false">Modo noche</button>
+    <button id="btnAuto" type="button">Noche auto: no</button>
     <button id="btnDormir" type="button">Dormir: apagado</button>
   </div>
 </header>
@@ -227,6 +228,7 @@ const biblioteca=document.getElementById('biblioteca');
 const reproductor=document.getElementById('reproductor');
 const btnAzar=document.getElementById('btnAzar');
 const btnNoche=document.getElementById('btnNoche');
+const btnAuto=document.getElementById('btnAuto');
 const btnDormir=document.getElementById('btnDormir');
 let tarjetas=[];
 
@@ -362,12 +364,17 @@ btnAzar.addEventListener('click',()=>{
 });
 btnNoche.addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'){e.preventDefault();focoBiblioteca(false)}
-  else if(e.key==='ArrowRight'){e.preventDefault();btnDormir.focus()}
+  else if(e.key==='ArrowRight'){e.preventDefault();btnAuto.focus()}
   else if(e.key==='ArrowLeft'){e.preventDefault();btnAzar.focus()}
+});
+btnAuto.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'){e.preventDefault();focoBiblioteca(false)}
+  else if(e.key==='ArrowRight'){e.preventDefault();btnDormir.focus()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();btnNoche.focus()}
 });
 btnDormir.addEventListener('keydown',e=>{
   if(e.key==='ArrowDown'){e.preventDefault();focoBiblioteca(false)}
-  else if(e.key==='ArrowLeft'){e.preventDefault();btnNoche.focus()}
+  else if(e.key==='ArrowLeft'){e.preventDefault();btnAuto.focus()}
 });
 
 function marcarSonando(id){
@@ -760,6 +767,28 @@ function detenerVigilante(){
 
 window.addEventListener('offline',()=>marcarCorte());
 window.addEventListener('online',recuperarConexion);
+
+// ---------- NOCHE AUTOMÁTICA ----------
+// Si suena música y nadie toca el control durante un rato, pasa sola al modo noche.
+const opcionesAuto=[0,3,10];
+let minutosAuto=parseInt(leerGuardado('surco_noche_auto'),10);
+if(opcionesAuto.indexOf(minutosAuto)<0)minutosAuto=0;
+let ultimaActividad=Date.now();
+function etiquetaAuto(){
+  btnAuto.textContent='Noche auto: '+(minutosAuto?minutosAuto+' min':'no');
+  btnAuto.setAttribute('aria-label',minutosAuto?'Modo noche automático tras '+minutosAuto+' minutos sin tocar el control':'Modo noche automático apagado');
+}
+btnAuto.addEventListener('click',()=>{
+  minutosAuto=opcionesAuto[(opcionesAuto.indexOf(minutosAuto)+1)%opcionesAuto.length];
+  guardar('surco_noche_auto',String(minutosAuto));
+  etiquetaAuto();
+});
+['keydown','click','mousemove'].forEach(ev=>document.addEventListener(ev,()=>{ultimaActividad=Date.now()},true));
+setInterval(()=>{
+  if(!minutosAuto||modoNocheActivo||!pistaActiva)return;
+  if(Date.now()-ultimaActividad>=minutosAuto*60000)alternarModoNoche();
+},5000);
+etiquetaAuto();
 
 renderBiblioteca();
 focoBiblioteca(false);
